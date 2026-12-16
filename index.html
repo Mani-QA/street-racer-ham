@@ -54,10 +54,48 @@
     @keyframes sway { 0%, 100% { transform: translateX(-22px); } 50% { transform: translateX(22px); } }
     #dim { position: fixed; inset: 0; z-index: 2; background: rgba(14,20,38,.3); opacity: 0; pointer-events: none; transition: opacity .5s ease; }
     #dim.on { opacity: 1; }
+    /* Start screen HUD stack (challenge + username + skin picker) */
+    #startHud { position: fixed; z-index: 4; top: calc(106px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(336px, calc(100vw - 24px)); display: flex; flex-direction: column; align-items: center; gap: 7px; pointer-events: none; }
+    #startHud[hidden] { display: none; }
+    #startHud > * { pointer-events: auto; }
+    #chalBanner { max-width: 100%; padding: 6px 14px; border-radius: 999px; background: linear-gradient(135deg, #ffe066, #ffa94d); color: #24324f; font: 800 14px 'M PLUS Rounded 1c', system-ui, sans-serif; text-align: center; box-shadow: 0 4px 14px rgba(36,50,79,.24); border: 2px solid rgba(255,255,255,.9); overflow-wrap: break-word; }
+    #chalBanner[hidden] { display: none; }
     /* Start screen username bar */
-    #nameBar { position: fixed; z-index: 4; top: calc(108px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(320px, calc(100vw - 24px)); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 18px; background: rgba(255,253,246,.92); box-shadow: 0 4px 16px rgba(36,50,79,.22); }
-    #nameBar.saved { width: auto; max-width: min(320px, calc(100vw - 24px)); padding: 7px 14px; }
+    #nameBar { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 18px; background: rgba(255,253,246,.92); box-shadow: 0 4px 16px rgba(36,50,79,.22); }
+    #nameBar.saved { width: auto; max-width: 100%; padding: 7px 14px; }
     #nameBar[hidden] { display: none; }
+    /* Compact start screen skin bar */
+    #skinBar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px 8px; border-radius: 18px; background: rgba(255,253,246,.88); box-shadow: 0 3px 12px rgba(36,50,79,.18); }
+    #skinBar[hidden] { display: none; }
+    .skChip { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 9px; border: 2px solid transparent; border-radius: 999px; background: rgba(36,50,79,.07); color: var(--ink); font: 700 12px 'M PLUS Rounded 1c', system-ui, sans-serif; cursor: pointer; transition: background-color .15s, border-color .15s, opacity .15s; }
+    @media (pointer: coarse) { .skChip { min-height: 40px; padding: 5px 10px; } }
+    .skChip.on { background: #fff; border-color: #ff8c42; box-shadow: 0 2px 6px rgba(255,140,66,.3); }
+    .skChip.locked { opacity: .48; cursor: not-allowed; filter: grayscale(.6); }
+    .skDot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(36,50,79,.28); flex: none; }
+    /* Settings skin grid */
+    #skinHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    #skinHead h2 { margin: 0; }
+    #skinBest { font-size: 12px; font-weight: 700; color: #5c6f8c; font-variant-numeric: tabular-nums; }
+    #skinGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .skCard { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 10px; border: 2px solid transparent; border-radius: 12px; background: #ece8dc; color: var(--ink); font: 700 13px 'M PLUS Rounded 1c', system-ui, sans-serif; text-align: left; cursor: pointer; }
+    .skCard.on { background: #fff; border-color: #ff8c42; box-shadow: 0 2px 8px rgba(255,140,66,.25); }
+    .skCard.locked { opacity: .5; cursor: not-allowed; filter: grayscale(.65); }
+    .skCard .skMeta { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+    .skCard .skNm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .skCard .skReq { font-size: 11px; color: #5c6f8c; font-variant-numeric: tabular-nums; }
+    /* Coin & extra-life HUD */
+    #hudStats { position: fixed; z-index: 3; top: calc(54px + env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; pointer-events: none; transition: opacity .3s; }
+    #hudStats.off { opacity: 0; }
+    .hudPill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(20,28,48,.52); color: #fff; font: 800 14px 'M PLUS Rounded 1c', system-ui, sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0,0,0,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .hudPill[hidden] { display: none; }
+    /* Horn button */
+    #hornBtn { position: fixed; z-index: 4; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--bot) + 10px); min-width: 68px; min-height: 68px; padding: 0 16px; border: 3px solid rgba(255,255,255,.92); border-radius: 999px; background: linear-gradient(135deg, #ffd43b, #ff922b); color: #24324f; font: 800 20px 'M PLUS Rounded 1c', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; pointer-events: auto; box-shadow: 0 5px 0 #c4561a, 0 8px 20px rgba(36,50,79,.32); touch-action: manipulation; }
+    #hornBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c4561a; }
+    #hornBtn[hidden] { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      #hornBtn.shake { animation: hornShake .32s ease-in-out; }
+      @keyframes hornShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
+    }
     #startNameView { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
     #startNameView[hidden], #startNameForm[hidden] { display: none; }
     #startNameDisp { min-width: 0; font: 700 15px 'M PLUS Rounded 1c', system-ui, sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -75,11 +113,19 @@
     #celBanner[hidden] { display: none; }
     #celBanner.today { background: linear-gradient(135deg, #ff922b, #ff6b6b); color: #fff; text-shadow: 0 1px 4px rgba(36,50,79,.45); }
     #celBanner.all { background: linear-gradient(135deg, #ffe066, #fab005 55%, #ff922b); color: #24324f; font-size: clamp(19px, 4.2vmin, 30px); padding: 12px 26px; box-shadow: 0 8px 30px rgba(250,176,5,.55), 0 4px 16px rgba(36,50,79,.3); }
+    #celBanner.chal { background: linear-gradient(135deg, #40c057, #22b8cf); color: #fff; text-shadow: 0 1px 4px rgba(36,50,79,.45); }
     #celBanner.show { animation: celFade 2.5s ease-out forwards; }
+    /* Milestone / brief status banner */
+    #mileBanner { position: fixed; z-index: 5; top: calc(104px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 6px 16px; border-radius: 999px; font: 800 clamp(15px, 3vmin, 21px) 'M PLUS Rounded 1c', system-ui, sans-serif; white-space: nowrap; text-align: center; pointer-events: none; background: rgba(36,50,79,.84); color: #fffdf6; border: 2px solid rgba(255,224,102,.9); box-shadow: 0 4px 14px rgba(20,28,48,.32); opacity: 0; will-change: transform, opacity; }
+    #mileBanner[hidden] { display: none; }
+    #mileBanner.show { animation: mileFade 1.2s ease-out forwards; }
+    @keyframes mileFade { 0% { opacity: 0; transform: translateX(-50%); } 18% { opacity: 1; transform: translateX(-50%); } 78% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
     @keyframes celFade { 0% { opacity: 0; transform: translateX(-50%); } 12% { opacity: 1; transform: translateX(-50%); } 80% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
     @media (prefers-reduced-motion: no-preference) {
       #celBanner.show { animation: celPop 2.5s cubic-bezier(.22, 1, .36, 1) forwards; }
       @keyframes celPop { 0% { opacity: 0; transform: translate(-50%, -14px) scale(.75); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.06); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px) scale(.96); } }
+      #mileBanner.show { animation: milePop 1.2s cubic-bezier(.22, 1, .36, 1) forwards; }
+      @keyframes milePop { 0% { opacity: 0; transform: translate(-50%, -8px) scale(.86); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.03); } 30% { opacity: 1; transform: translate(-50%, 0) scale(1); } 78% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -6px) scale(.96); } }
     }
     /* Result */
     #result { position: fixed; z-index: 4; left: 0; right: 0; bottom: calc(var(--bot) + 6px); display: flex; justify-content: center; padding: 0 10px; pointer-events: none; }
@@ -123,9 +169,11 @@
       .btn { font-size: 17px; padding: 8px 18px; }
       .row { margin-top: 4px; }
       #dist { top: calc(48px + env(safe-area-inset-top)); }
-      #nameBar { top: calc(92px + env(safe-area-inset-top)); padding: 6px 8px; }
+      #hudStats { top: calc(48px + env(safe-area-inset-top)); }
+      #startHud { top: calc(88px + env(safe-area-inset-top)); gap: 5px; }
+      #nameBar { padding: 6px 8px; }
       #nameBar.saved { padding: 6px 12px; }
-      #celBanner { top: calc(90px + env(safe-area-inset-top)); padding: 7px 16px; }
+      #celBanner, #mileBanner { top: calc(88px + env(safe-area-inset-top)); padding: 6px 14px; }
       #hint { left: auto; right: 8vw; transform: none; }
     }
     /* Ranking */
@@ -173,6 +221,10 @@
       </button></div>
     <div class="srow"><span id="lblBgm">BGM</span><button id="bgm" class="pill in" aria-label="BGM" style="min-width:64px">ON</button></div>
     <div class="srow"><label id="lblLang" for="lang">Language</label><select id="lang" class="pill in" aria-label="Language"><option value="ja">日本語</option><option value="ko">한국어</option><option value="en">English</option><option value="th">ไทย</option></select></div>
+    <section id="skinSet">
+      <div id="skinHead"><h2 id="skinTitle">Skins</h2><span id="skinBest"></span></div>
+      <div id="skinGrid"></div>
+    </section>
     <section>
       <h2 id="howTitle">How to play</h2>
       <p id="howText">走り屋ハムは、高速道路を車よりもずっと速く走るハムスターを操作するゲームです。画面を左右にドラッグする（パソコンはマウスのドラッグか左右の矢印キー）と、ハムスターが車線を左右に移動します。前を走る車やトラック、バスにぶつかったら終わり。スピードはどんどん上がり、車も増えていきます。車のすき間をぎりぎりですり抜けて、どこまで遠くへ走れるか挑戦しよう。走った距離はRankingに登録できます。</p>
@@ -183,13 +235,23 @@
     <canvas id="cv"></canvas>
     <div id="wipe" aria-hidden="true"></div>
     <div id="dist" aria-hidden="true">0<small>m</small></div>
+    <div id="hudStats" aria-hidden="true">
+      <div id="coinHud" class="hudPill">🪙 0/10</div>
+      <div id="lifeHud" class="hudPill" hidden>❤️ x1</div>
+    </div>
     <canvas id="confetti" aria-hidden="true" hidden></canvas>
     <div id="celBanner" aria-live="polite" hidden></div>
-    <div id="nameBar">
-      <div id="startNameView" hidden><span id="startNameDisp"></span><button id="startNameChange" type="button">Change</button></div>
-      <form id="startNameForm"><input id="startName" maxlength="12" autocomplete="nickname" enterkeyhint="done"><button id="startNameBtn" class="btn sm" type="submit">Save</button></form>
-      <p id="startNameMsg"></p>
+    <div id="mileBanner" aria-live="polite" hidden></div>
+    <div id="startHud">
+      <div id="chalBanner" hidden></div>
+      <div id="nameBar">
+        <div id="startNameView" hidden><span id="startNameDisp"></span><button id="startNameChange" type="button">Change</button></div>
+        <form id="startNameForm"><input id="startName" maxlength="12" autocomplete="nickname" enterkeyhint="done"><button id="startNameBtn" class="btn sm" type="submit">Save</button></form>
+        <p id="startNameMsg"></p>
+      </div>
+      <div id="skinBar" aria-label="Skins"></div>
     </div>
+    <button id="hornBtn" type="button" hidden aria-label="Horn">📯 <span id="hornCnt">0</span></button>
     <svg id="hint" viewBox="0 0 120 90" aria-hidden="true">
       <path d="M14 30l-10 10 10 10M106 30l10 10-10 10" fill="none" stroke="#fffdf6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
       <g class="f"><path d="M54 22a6 6 0 0 1 12 0v26l12 3a7 7 0 0 1 5 8l-4 18H51l-10-20a5 5 0 0 1 8-5l5 6z" fill="#fffdf6" stroke="#24324f" stroke-width="3" stroke-linejoin="round"/></g>
@@ -244,21 +306,41 @@ const L = {
         how: '走り屋ハムは、高速道路を車よりもずっと速く走るハムスターを操作するゲームです。画面を左右にドラッグする（パソコンはマウスのドラッグか左右の矢印キー）と、ハムスターが車線を左右に移動します。前を走る車やトラック、バスにぶつかったら終わり。スピードはどんどん上がり、車も増えていきます。車のすき間をぎりぎりですり抜けて、どこまで遠くへ走れるか挑戦しよう。走った距離はRankingに登録できます。',
         again: 'Play again', share: 'XPost', making: 'GIFを作成中', rank: 'Ranking', tabToday: 'Today', tabAll: 'All time', rkNote: '毎日 0:00（IST）にリセット', rkName: 'なまえ（2〜12文字）', rkSend: '登録', nameSave: '保存', nameChange: '変更', nameSaved: '✓ 名前を保存しました', celToday: '🎉 今日の1位を更新！', celAll: '🏆 歴代1位を更新！',
         rkYou: (d, a) => `Today ${d ? d + '位' : '50+'} / All time ${a ? a + '位' : '50+'}`, rkLoad: '読み込み中…', rkFail: 'つながりませんでした', rkEmpty: 'まだ記録がありません。1位になろう！', rkNg: 'その名前は使えません', rkTaken: 'その名前は使われています。別の名前を選んでください', rkWait: '少し待ってからPlay again', rkOff: 'このプレイは登録できません（通信が間に合いませんでした）', rkBad: '登録できませんでした',
+        rkSending: '登録中…', rkSubmitted: '登録完了 ✓', skins: 'スキン', best: d => `ベスト: ${d}m`,
+        skinClassic: 'クラシック', skinSnow: 'スノー', skinMidnight: 'ミッドナイト', skinSakura: 'さくら', skinRoyal: 'ロイヤル',
+        chalTarget: (n, s) => `🏁 ${n}の${s}mを超えよう！`, chalTargetNoName: s => `🏁 ${s}mを超えよう！`,
+        chalBeat: n => `🎉 ${n}に勝った！`, chalBeatNoName: s => `🎉 ${s}mを突破！`,
+        lifeSaved: '❤️ ライフで復活！', lifeGain: '❤️ ライフ+1！', horn: 'クラクション (H)',
         post: d => `「走り屋ハム」で高速道路を${d}m爆走した\n${TAG}` },
   ko: { title: '스트리트 레이서 햄', back: '← 홈으로', set: '설정', sound: '소리', bgm: 'BGM (트랜스)', langL: '언어', howT: '놀이 방법',
         how: '스트리트 레이서 햄는 고속도로를 자동차보다 훨씬 빠르게 달리는 햄스터를 조종하는 게임입니다. 화면을 좌우로 드래그하면(PC는 마우스 드래그나 좌우 화살표 키) 햄스터가 차선을 좌우로 옮겨 다닙니다. 앞에서 달리는 자동차나 트럭, 버스에 부딪히면 끝. 속도는 점점 빨라지고 자동차도 늘어납니다. 자동차 사이를 아슬아슬하게 빠져나가며 얼마나 멀리 달릴 수 있는지 도전해 보세요. 달린 거리는 랭킹에 등록할 수 있습니다.',
         again: '다시 하기', share: 'X에 게시', making: 'GIF 만드는 중', rank: '랭킹', tabToday: '오늘', tabAll: '전체', rkNote: '매일 0:00(IST)에 초기화', rkName: '이름 (2~12자)', rkSend: '등록', nameSave: '저장', nameChange: '변경', nameSaved: '✓ 이름이 저장되었습니다', celToday: '🎉 오늘 1위 경신!', celAll: '🏆 역대 1위 경신!',
         rkYou: (d, a) => `오늘 ${d ? d + '위' : '50+'} / 전체 ${a ? a + '위' : '50+'}`, rkLoad: '불러오는 중…', rkFail: '연결하지 못했어요', rkEmpty: '아직 기록이 없어요. 1위가 되어 보세요!', rkNg: '그 이름은 쓸 수 없어요', rkTaken: '이미 사용 중인 이름이에요. 다른 이름을 골라 주세요', rkWait: '잠시 후 다시 시도해 주세요', rkOff: '이번 플레이는 등록할 수 없어요 (통신이 늦었어요)', rkBad: '등록하지 못했어요',
+        rkSending: '등록 중…', rkSubmitted: '등록 완료 ✓', skins: '스킨', best: d => `최고: ${d}m`,
+        skinClassic: '클래식', skinSnow: '스노우', skinMidnight: '미드나잇', skinSakura: '사쿠라', skinRoyal: '로열',
+        chalTarget: (n, s) => `🏁 ${n}의 ${s}m에 도전!`, chalTargetNoName: s => `🏁 ${s}m에 도전!`,
+        chalBeat: n => `🎉 ${n}의 기록을 넘었어요!`, chalBeatNoName: s => `🎉 ${s}m 돌파!`,
+        lifeSaved: '❤️ 목숨으로 생존!', lifeGain: '❤️ 추가 목숨 +1!', horn: '경적 (H)',
         post: d => `「스트리트 레이서 햄」에서 고속도로를 ${d}m 폭주했다\n${TAG}` },
   en: { title: 'Street Racer Ham', back: '← Home', set: 'Settings', sound: 'Sound', bgm: 'Music (Trance)', langL: 'Language', howT: 'How to play',
         how: 'Street Racer Ham is a game where you steer a hamster that runs down the highway much faster than the cars. Drag left or right on the screen (on a computer, drag with the mouse or use the left and right arrow keys) to move the hamster across the lanes. Bump into a car, truck or bus ahead and it is over. The speed keeps rising and the traffic gets heavier. Squeeze through the gaps between the cars and see how far you can run. You can enter your distance in the ranking.',
         again: 'Play again', share: 'Post on X', making: 'Making GIF', rank: 'Ranking', tabToday: 'Today', tabAll: 'All time', rkNote: 'Resets daily at 0:00 IST', rkName: 'Username (2-12)', rkSend: 'Submit', nameSave: 'Save', nameChange: 'Change', nameSaved: '✓ Username saved', celToday: '🎉 New Today #1!', celAll: '🏆 New All-time #1!',
         rkYou: (d, a) => `Today ${d ? '#' + d : '50+'} / All time ${a ? '#' + a : '50+'}`, rkLoad: 'Loading…', rkFail: 'Could not connect', rkEmpty: 'No records yet. Be the first!', rkNg: 'Use 2-12 letters, numbers, _ or space', rkTaken: 'That username is taken, pick another', rkWait: 'Please wait a moment and retry', rkOff: 'This run cannot be submitted (connection was too late)', rkBad: 'Could not submit',
+        rkSending: 'Submitting…', rkSubmitted: 'Submitted ✓', skins: 'Skins', best: d => `Best: ${d}m`,
+        skinClassic: 'Classic', skinSnow: 'Snow', skinMidnight: 'Midnight', skinSakura: 'Sakura', skinRoyal: 'Royal',
+        chalTarget: (n, s) => `🏁 Beat ${n}'s ${s}m!`, chalTargetNoName: s => `🏁 Beat ${s}m!`,
+        chalBeat: n => `🎉 You beat ${n}!`, chalBeatNoName: s => `🎉 You beat ${s}m!`,
+        lifeSaved: '❤️ Saved!', lifeGain: '❤️ +1 Extra Life!', horn: 'Horn (H)',
         post: d => `My hamster blasted ${d}m down the highway in Street Racer Ham\n${TAG}` },
   th: { title: 'แฮมนักซิ่ง', back: '← กลับหน้าแรก', set: 'ตั้งค่า', sound: 'เสียง', bgm: 'เพลง (ทรานซ์)', langL: 'ภาษา', howT: 'วิธีเล่น',
         how: 'แฮมนักซิ่งเป็นเกมที่คุณบังคับแฮมสเตอร์ที่วิ่งบนทางด่วนเร็วกว่ารถยนต์มาก ลากหน้าจอไปทางซ้ายหรือขวา (บนคอมพิวเตอร์ใช้การลากเมาส์หรือปุ่มลูกศรซ้ายขวา) แฮมสเตอร์จะย้ายเลนไปทางซ้ายหรือขวา ถ้าชนรถยนต์ รถบรรทุก หรือรถบัสที่วิ่งอยู่ข้างหน้าก็จบเกม ความเร็วจะเพิ่มขึ้นเรื่อย ๆ และรถก็จะมากขึ้น ลองแทรกผ่านช่องว่างระหว่างรถแบบเฉียดฉิวแล้วดูว่าจะวิ่งไปได้ไกลแค่ไหน ระยะทางที่วิ่งได้สามารถลงอันดับได้',
         again: 'เล่นอีกครั้ง', share: 'โพสต์บน X', making: 'กำลังสร้าง GIF', rank: 'อันดับ', tabToday: 'วันนี้', tabAll: 'ตลอดกาล', rkNote: 'รีเซ็ตทุกวันเวลา 0:00 (IST)', rkName: 'ชื่อ (2-12 ตัว)', rkSend: 'ส่ง', nameSave: 'บันทึก', nameChange: 'เปลี่ยน', nameSaved: '✓ บันทึกชื่อแล้ว', celToday: '🎉 สถิติอันดับ 1 วันนี้!', celAll: '🏆 สถิติอันดับ 1 ตลอดกาล!',
         rkYou: (d, a) => `วันนี้ ${d ? 'อันดับ ' + d : '50+'} / ตลอดกาล ${a ? 'อันดับ ' + a : '50+'}`, rkLoad: 'กำลังโหลด…', rkFail: 'เชื่อมต่อไม่ได้', rkEmpty: 'ยังไม่มีสถิติ มาเป็นที่ 1 กัน!', rkNg: 'ใช้ชื่อนี้ไม่ได้', rkTaken: 'ชื่อนี้มีคนใช้แล้ว กรุณาเลือกชื่ออื่น', rkWait: 'รอสักครู่แล้วลองใหม่', rkOff: 'รอบนี้ส่งไม่ได้ (การเชื่อมต่อช้าไป)', rkBad: 'ส่งไม่สำเร็จ',
+        rkSending: 'กำลังส่ง…', rkSubmitted: 'ส่งแล้ว ✓', skins: 'สกิน', best: d => `สถิติสูงสุด: ${d}m`,
+        skinClassic: 'คลาสสิก', skinSnow: 'สโนว์', skinMidnight: 'มิดไนต์', skinSakura: 'ซากุระ', skinRoyal: 'รอยัล',
+        chalTarget: (n, s) => `🏁 เอาชนะ ${n} (${s}m)!`, chalTargetNoName: s => `🏁 เอาชนะ ${s}m!`,
+        chalBeat: n => `🎉 เอาชนะ ${n} แล้ว!`, chalBeatNoName: s => `🎉 ผ่าน ${s}m แล้ว!`,
+        lifeSaved: '❤️ รอดหวุดหวิด!', lifeGain: '❤️ +1 ชีวิตพิเศษ!', horn: 'แตร (H)',
         post: d => `ซิ่งไปบนทางด่วนได้ ${d}m ใน "แฮมนักซิ่ง"\n${TAG}` },
 };
 const autoLang = () => { for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || '']) { const c = l.toLowerCase().slice(0, 2); if (L[c]) return c; } return 'en'; };
@@ -268,7 +350,7 @@ const tx = k => L[lang][k];
 const $ = id => document.getElementById(id);
 
 // ===== 長押しの拡大鏡・メニューを出さない =====
-document.addEventListener('touchstart', e => { if (!e.target.closest('a, button, select, input, #settings, .sheet, #nameBar')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchstart', e => { if (!e.target.closest('a, button, select, input, #settings, .sheet, #startHud, #nameBar, #skinBar, #hornBtn')) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('selectstart', e => { if (!e.target.closest('input')) e.preventDefault(); });
 document.addEventListener('dblclick', e => e.preventDefault());
@@ -673,6 +755,26 @@ function sPass(vol, pan, big, tp, len, rv) {
 }
 // 足Sound（大きな体の「ドッドッ」: 低い胴鳴り＋アスファルトをこするSound）
 const sStep = (k, side) => { tone('sine', 140 + Math.random() * 25, 80, 0.07, 0.12 + 0.06 * k, 0, 0.003); noiseShot(0.05, 0.04 + 0.04 * k, 'lowpass', 1300 + Math.random() * 400, 0.8, 0, 0, side * 0.2, 0.003); };
+// コイン取得・エクストラライフ・復活・クラクションの音
+function sCoin() { tone('sine', 988, 1020, 0.07, 0.22, 0, 0.003); tone('sine', 1319, 1340, 0.16, 0.24, 0.055, 0.004); }
+function sExtraLife() { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f * 1.01, 0.16, 0.24, i * 0.07, 0.005)); }
+function sRevive() { tone('sine', 260, 620, 0.22, 0.32, 0, 0.005); tone('triangle', 520, 980, 0.26, 0.24, 0.08, 0.006); noiseShot(0.16, 0.2, 'bandpass', 1400, 1.2, 0, 2600); }
+function sHorn(soft = false) {
+  if (!ac || !soundOn) return;
+  const t0 = ac.currentTime, dur = soft ? 0.16 : 0.34, vol = soft ? 0.12 : 0.22;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.9;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+  g.gain.setValueAtTime(vol, t0 + dur - 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  f.connect(g); g.connect(master);
+  for (const freq of [392, 494]) {
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, t0);
+    o.connect(f); o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+}
+function vibrate(ms) { try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch {} }
 
 // ===== 3D の準備 =====
 const cv = $('cv');
@@ -1190,22 +1292,43 @@ const EYE_P = [1, -1].map(s => surfAt(sdHam, HEAD_C, V3(0.62 * s, 0.42, 0.62)));
 const NOSE_P = surfAt(sdHam, V3(0, 0.33, 0.5), V3(0, 0.2, 1));
 const EAR_P = [1, -1].map(s => surfAt(sdHam, HEAD_C, V3(0.62 * s, 0.78, -0.12)));
 const C_GOLD = srgb('#d8955a'), C_GOLD_D = srgb('#ad6a38'), C_CREAM = srgb('#efd6b2'), C_WHITE = srgb('#f7f2ea');
+const SKINS = [
+  { id: 'classic', req: 0, key: 'skinClassic', dot: '#d8955a', base: '#d8955a', dark: '#ad6a38', cream: '#efd6b2', belly: '#f7f2ea', lid: '#c98853', ear: '#eea2a0', earE: '#c45a58', skin: '#eaa69f' },
+  { id: 'snow', req: 3000, key: 'skinSnow', dot: '#dce6f4', base: '#e5ecf6', dark: '#b8c7dc', cream: '#f4f7fc', belly: '#ffffff', lid: '#c8d4e6', ear: '#f4b0b8', earE: '#cc6878', skin: '#f0b6b8' },
+  { id: 'midnight', req: 6000, key: 'skinMidnight', dot: '#394256', base: '#3d4558', dark: '#222734', cream: '#768099', belly: '#d8dfec', lid: '#31384a', ear: '#8e7c94', earE: '#4b3855', skin: '#c89b9d' },
+  { id: 'sakura', req: 10000, key: 'skinSakura', dot: '#f29cb8', base: '#f29cb8', dark: '#d2678b', cream: '#fcd9e4', belly: '#fff5f8', lid: '#e086a4', ear: '#f8b2c4', earE: '#d96888', skin: '#f2b0b8' },
+  { id: 'royal', req: 20000, key: 'skinRoyal', dot: '#f5c542', base: '#f5c542', dark: '#c98814', cream: '#ffefb0', belly: '#fffaf0', lid: '#dfa82a', ear: '#f2ac9c', earE: '#c86048', skin: '#efb09c' },
+];
 const hamG = surfaceNets(sdHam, [-0.36, 0.0, -0.52], [0.36, 0.62, 0.66], 0.016);
-{
+function paintHamFur(sk) {
   const p = hamG.attributes.position, nn = hamG.attributes.normal, N = p.count;
-  const col = new Float32Array(N * 3), comb = new Float32Array(N * 3), len = new Float32Array(N), jig = new Float32Array(N);
-  const c = new THREE.Color(), nv = V3(), fl = V3();
+  const attr = hamG.attributes.aCol;
+  const col = attr ? attr.array : new Float32Array(N * 3);
+  const cBase = srgb(sk.base), cDark = srgb(sk.dark), cCream = srgb(sk.cream), cBelly = srgb(sk.belly);
+  const c = new THREE.Color(), nv = V3();
   for (let i = 0; i < N; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ax = Math.abs(x);
     nv.set(nn.getX(i), nn.getY(i), nn.getZ(i));
-    c.copy(C_GOLD).lerp(C_GOLD_D, sstep(0.45, 0.95, nv.y) * 0.55);
-    c.lerp(C_CREAM, (1 - sstep(0.16, 0.3, y)) * 0.6);
+    c.copy(cBase).lerp(cDark, sstep(0.45, 0.95, nv.y) * 0.55);
+    c.lerp(cCream, (1 - sstep(0.16, 0.3, y)) * 0.6);
     const belly = 1 - sstep(-0.5, 0.05, nv.y);
     const low = 1 - sstep(0.12, 0.2, y);
     const muzzle = sstep(0.42, 0.5, z) * (1 - sstep(0.31, 0.37, y));
     const cheek = sstep(0.07, 0.15, ax) * sstep(0.28, 0.36, z) * (1 - sstep(0.27, 0.32, y));
-    c.lerp(C_WHITE, Math.max(belly, low, muzzle, cheek));
+    c.lerp(cBelly, Math.max(belly, low, muzzle, cheek));
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  if (attr) attr.needsUpdate = true;
+  else hamG.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+}
+{
+  paintHamFur(SKINS[0]);
+  const p = hamG.attributes.position, nn = hamG.attributes.normal, N = p.count;
+  const comb = new Float32Array(N * 3), len = new Float32Array(N), jig = new Float32Array(N);
+  const nv = V3(), fl = V3();
+  for (let i = 0; i < N; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ax = Math.abs(x);
+    nv.set(nn.getX(i), nn.getY(i), nn.getZ(i));
     fl.set(0, -0.15, -1).addScaledVector(nv, -fl.dot(nv));
     if (fl.lengthSq() > 1e-6) fl.normalize().multiplyScalar(0.8);
     comb[i * 3] = fl.x; comb[i * 3 + 1] = fl.y; comb[i * 3 + 2] = fl.z;
@@ -1215,7 +1338,6 @@ const hamG = surfaceNets(sdHam, [-0.36, 0.0, -0.52], [0.36, 0.62, 0.66], 0.016);
     len[i] = Math.max(0.12, l) * (1 + 0.25 * sstep(0.1, 0.3, -nv.y));
     jig[i] = sstep(0.06, 0.16, ax) * sstep(0.24, 0.34, z) * (1 - sstep(0.33, 0.4, y));
   }
-  hamG.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
   hamG.setAttribute('aComb', new THREE.BufferAttribute(comb, 3));
   hamG.setAttribute('aLen', new THREE.BufferAttribute(len, 1));
   hamG.setAttribute('aJig', new THREE.BufferAttribute(jig, 1));
@@ -1403,6 +1525,134 @@ const stars = new THREE.Group(); hamPose.add(stars); stars.position.set(0, 0.68,
   const sm = std('#ffd84a', 0.4, 0, { emissive: '#ffb800', emissiveIntensity: 0.35 });
   for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(sg, sm); s.userData.a = i / 3 * Math.PI * 2; stars.add(s); }
 }
+// スキンごとのアクセサリー（頭の上）
+const skinAcc = {};
+{
+  // Snow: 赤いレーシング鉢巻＋ニット帽風ポンポン
+  const gSnow = new THREE.Group(); gSnow.position.set(0, 0.545, 0.30); gSnow.visible = false;
+  const capMat = std('#e03131', 0.55, 0.05);
+  const trimMat = std('#ffffff', 0.7, 0);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), capMat);
+  dome.scale.set(1.05, 0.72, 1.05); dome.position.y = -0.015; gSnow.add(dome);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.016, 10, 20), trimMat);
+  band.rotation.x = Math.PI / 2; band.position.y = -0.01; gSnow.add(band);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), trimMat);
+  pom.position.set(0, 0.072, -0.01); gSnow.add(pom);
+  hamPose.add(gSnow); skinAcc.snow = gSnow;
+
+  // Midnight: レーシングゴーグル（おでこ）
+  const gMid = new THREE.Group(); gMid.position.set(0, 0.505, 0.415); gMid.rotation.x = -0.35; gMid.visible = false;
+  const frameMat = std('#1c2230', 0.35, 0.5);
+  const lensMat = std('#22d3ee', 0.08, 0.3, { emissive: '#06b6d4', emissiveIntensity: 0.45 });
+  for (const s of [-1, 1]) {
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 8, 18), frameMat);
+    rim.position.set(0.044 * s, 0, 0.01); gMid.add(rim);
+    const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.008, 16).rotateX(Math.PI / 2), lensMat);
+    ln.position.set(0.044 * s, 0, 0.008); gMid.add(ln);
+  }
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 0.012), frameMat);
+  bridge.position.set(0, 0, 0.012); gMid.add(bridge);
+  hamPose.add(gMid); skinAcc.midnight = gMid;
+
+  // Sakura: 桜の花飾り
+  const gSak = new THREE.Group(); gSak.position.set(0.075, 0.545, 0.33); gSak.rotation.set(0.15, 0.25, -0.35); gSak.visible = false;
+  const petMat = std('#ff8fb3', 0.45, 0, { emissive: '#ff5c8a', emissiveIntensity: 0.2 });
+  const cenMat = std('#ffe066', 0.35, 0.1, { emissive: '#fab005', emissiveIntensity: 0.25 });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const pet = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), petMat);
+    pet.scale.set(1, 0.45, 1.35);
+    pet.position.set(Math.cos(a) * 0.028, 0.005, Math.sin(a) * 0.028);
+    pet.rotation.y = -a;
+    gSak.add(pet);
+  }
+  const cen = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), cenMat);
+  cen.position.y = 0.01; gSak.add(cen);
+  hamPose.add(gSak); skinAcc.sakura = gSak;
+
+  // Royal: 黄金の王冠
+  const gRoy = new THREE.Group(); gRoy.position.set(0, 0.555, 0.30); gRoy.visible = false;
+  const crownMat = std('#ffd43b', 0.22, 0.75, { emissive: '#e69500', emissiveIntensity: 0.28 });
+  const gemMat = std('#ff3b5c', 0.12, 0.2, { emissive: '#c92a48', emissiveIntensity: 0.4 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.06, 0.036, 16, 1, false), crownMat);
+  gRoy.add(base);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.05, 6), crownMat);
+    sp.position.set(Math.sin(a) * 0.058, 0.038, Math.cos(a) * 0.058);
+    gRoy.add(sp);
+  }
+  const gem = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 8), gemMat);
+  gem.position.set(0, 0.002, 0.066); gRoy.add(gem);
+  hamPose.add(gRoy); skinAcc.royal = gRoy;
+}
+let bestDist = Math.max(0, Math.floor(Number(store.get('best', 0)) || 0));
+let selectedSkin = String(store.get('skin', 'classic') || 'classic');
+function isSkinUnlocked(sk, best = bestDist) { return best >= sk.req; }
+function resolveSkin(id, best = bestDist) {
+  const found = SKINS.find(s => s.id === id);
+  return found && isSkinUnlocked(found, best) ? found : SKINS[0];
+}
+function applySkin(id, persist = true) {
+  const sk = resolveSkin(id, bestDist);
+  selectedSkin = sk.id;
+  if (persist) store.set('skin', selectedSkin);
+  paintHamFur(sk);
+  lidMat.color.set(sk.lid);
+  earMat.color.set(sk.ear);
+  earMat.emissive.set(sk.earE);
+  skinMat.color.set(sk.skin);
+  for (const k in skinAcc) skinAcc[k].visible = k === sk.id;
+  renderSkinPicker();
+}
+function formatReq(m) { return m >= 1000 ? `${m / 1000}km` : `${m}m`; }
+function renderSkinPicker() {
+  const bestEl = $('skinBest');
+  if (bestEl) bestEl.textContent = L[lang].best(bestDist);
+  const grid = $('skinGrid');
+  if (grid) {
+    grid.textContent = '';
+    for (const sk of SKINS) {
+      const unlocked = isSkinUnlocked(sk);
+      const active = selectedSkin === sk.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skCard' + (active ? ' on' : '') + (unlocked ? '' : ' locked');
+      btn.disabled = !unlocked;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      const dot = document.createElement('span'); dot.className = 'skDot'; dot.style.background = sk.dot;
+      const meta = document.createElement('span'); meta.className = 'skMeta';
+      const nm = document.createElement('span'); nm.className = 'skNm'; nm.textContent = tx(sk.key);
+      const req = document.createElement('span'); req.className = 'skReq';
+      req.textContent = unlocked ? (active ? '✓' : (sk.req ? formatReq(sk.req) : '')) : `🔒 ${sk.req}m`;
+      meta.append(nm, req);
+      btn.append(dot, meta);
+      if (unlocked) btn.onclick = () => applySkin(sk.id);
+      grid.append(btn);
+    }
+  }
+  const bar = $('skinBar');
+  if (bar) {
+    bar.textContent = '';
+    for (const sk of SKINS) {
+      const unlocked = isSkinUnlocked(sk);
+      const active = selectedSkin === sk.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skChip' + (active ? ' on' : '') + (unlocked ? '' : ' locked');
+      btn.disabled = !unlocked;
+      btn.title = unlocked ? tx(sk.key) : `${tx(sk.key)} (${sk.req}m)`;
+      btn.setAttribute('aria-label', unlocked ? tx(sk.key) : `${tx(sk.key)} ${sk.req}m`);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      const dot = document.createElement('span'); dot.className = 'skDot'; dot.style.background = sk.dot;
+      const lbl = document.createElement('span');
+      lbl.textContent = unlocked ? tx(sk.key) : `🔒${formatReq(sk.req)}`;
+      btn.append(dot, lbl);
+      if (unlocked) btn.onclick = () => applySkin(sk.id);
+      bar.append(btn);
+    }
+  }
+}
 // 汗の粒（すれすれで抜けた時に、頭から後ろへ飛ぶ）
 const SWEAT_N = 16;
 const sweat = new THREE.InstancedMesh(new THREE.SphereGeometry(0.014 * HS * 1.3, 8, 6), new THREE.MeshStandardMaterial({ color: srgb('#cfe9ff'), roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85, envMapIntensity: 1.4 }), SWEAT_N);
@@ -1538,10 +1788,10 @@ function resize() {
 addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 200));
 
-// ===== 入力（ドラッグで左右。キーボードは ← →） =====
+// ===== 入力（ドラッグで左右。キーボードは ← →。H でクラクション） =====
 let dragId = null, dragX = 0, keyDir = 0;
 const keys = new Set();
-const uiEl = e => e.target.closest && e.target.closest('header, #settings, #result, #rank, #nameBar, a, button, input, select');
+const uiEl = e => e.target.closest && e.target.closest('header, #settings, #result, #rank, #startHud, #nameBar, #skinBar, #hornBtn, a, button, input, select');
 const dragK = () => 0.056; // 指を 1px 動かすと 5.6cm（画面の大きさ・向きに関係なく同じ。約125px で2車線ぶん）
 addEventListener('pointerdown', e => {
   initAudio();
@@ -1560,6 +1810,10 @@ const ptrUp = e => { if (e.pointerId === dragId) dragId = null; };
 addEventListener('pointerup', ptrUp); addEventListener('pointercancel', ptrUp);
 addEventListener('keydown', e => {
   if (e.target.closest?.('input')) return;
+  if (e.code === 'KeyH' && !e.repeat) {
+    if (state === 'play' && hornCharges > 0) { e.preventDefault(); initAudio(); triggerHorn(); }
+    return;
+  }
   const d = e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : e.code === 'ArrowRight' || e.code === 'KeyD' ? 1 : 0;
   if (!d) return;
   e.preventDefault();
@@ -1571,11 +1825,197 @@ addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); dragId = null; });
 function keyAxis() { let d = 0; for (const k of keys) d += k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1; return clamp(d, -1, 1); }
 
+// ===== コイン & エクストラライフ =====
+const COIN_MIN_GAP = 1000, COINS_PER_LIFE = 10, MAX_LIVES = 1;
+const coinGeo = new THREE.CylinderGeometry(0.56, 0.56, 0.14, 20).rotateX(Math.PI / 2);
+const coinMat = std('#ffd43b', 0.2, 0.8, { emissive: '#e69500', emissiveIntensity: 0.38, envMapIntensity: 1.3 });
+let coinBank = clamp(Math.floor(Number(store.get('coins', 0)) || 0), 0, COINS_PER_LIFE - 1);
+let extraLives = clamp(Math.floor(Number(store.get('lives', 0)) || 0), 0, MAX_LIVES);
+let coins = [], lastCoinDist = -Infinity, nextCoinDist = 500, invulnT = 0;
+function timeForDist(d) {
+  if (d <= 0) return 0;
+  const dMax = D(TMAX);
+  if (d <= dMax) return (-V0 + Math.sqrt(V0 * V0 + 2 * ACC * d)) / ACC;
+  return TMAX + (d - dMax) / VMAX;
+}
+function renderHudStats() {
+  $('coinHud').textContent = `🪙 ${coinBank}/${COINS_PER_LIFE}`;
+  const lh = $('lifeHud');
+  lh.hidden = extraLives <= 0;
+  if (extraLives > 0) lh.textContent = `❤️ x${extraLives}`;
+}
+function clearCoins() {
+  for (const co of coins) if (co.m) scene.remove(co.m);
+  coins = [];
+}
+function resetCoinSchedule() {
+  clearCoins();
+  lastCoinDist = -Infinity;
+  nextCoinDist = 350 + Math.random() * 550;
+}
+function pickClearCoinLane(dist) {
+  const tHit = timeForDist(dist);
+  const clear = [];
+  for (let l = 0; l < 3; l++) {
+    const lx = LANES[l];
+    let blocked = false;
+    for (const c of cars) {
+      if (c.ignored) continue;
+      if (Math.abs(carPos(c, tHit) - dist) < c.L / 2 + 8 && Math.abs(c.x - lx) < c.W / 2 + 1.0) {
+        blocked = true; break;
+      }
+    }
+    if (!blocked) clear.push(l);
+  }
+  return clear.length ? clear[(Math.random() * clear.length) | 0] : -1;
+}
+function maybeSpawnCoin() {
+  if (sim.F + 260 < nextCoinDist) return;
+  let spawnDist = Math.max(nextCoinDist, lastCoinDist + COIN_MIN_GAP);
+  let lane = -1;
+  for (let tries = 0; tries < 6; tries++) {
+    lane = pickClearCoinLane(spawnDist);
+    if (lane >= 0) break;
+    spawnDist += 18;
+  }
+  if (lane >= 0) {
+    const m = new THREE.Mesh(coinGeo, coinMat);
+    m.frustumCulled = false;
+    bendAll(m);
+    scene.add(m);
+    coins.push({ F: spawnDist, lane, x: LANES[lane], m, phase: Math.random() * Math.PI * 2 });
+    lastCoinDist = spawnDist;
+    nextCoinDist = spawnDist + COIN_MIN_GAP + Math.random() * 350;
+  } else {
+    nextCoinDist = spawnDist + COIN_MIN_GAP;
+  }
+}
+function collectCoin() {
+  let converted = false;
+  if (extraLives >= MAX_LIVES) {
+    coinBank = Math.min(COINS_PER_LIFE - 1, coinBank + 1);
+  } else {
+    coinBank += 1;
+    if (coinBank >= COINS_PER_LIFE) {
+      coinBank -= COINS_PER_LIFE;
+      extraLives = Math.min(MAX_LIVES, extraLives + 1);
+      converted = true;
+    }
+  }
+  store.set('coins', coinBank);
+  store.set('lives', extraLives);
+  renderHudStats();
+  if (converted) {
+    sExtraLife();
+    vibrate(30);
+    showMileBanner(tx('lifeGain'));
+  } else {
+    sCoin();
+  }
+}
+function useExtraLife(c) {
+  extraLives = Math.max(0, extraLives - 1);
+  store.set('lives', extraLives);
+  renderHudStats();
+  invulnT = 2.2;
+  c.ignored = true;
+  if (c.g) { scene.remove(c.g); c.g = null; }
+  shake = 0.55;
+  vibrate(60);
+  sRevive();
+  puff(V3(sim.hx, 0.5, -1.0), 8, 1.7);
+  showMileBanner(tx('lifeSaved'));
+}
+
+// ===== クラクション（5000mごとに1回分チャージ） =====
+const HORN_STEP = 5000;
+let hornCharges = 0, hornEarned = 0, hornShakeTimer = 0;
+function renderHornBtn() {
+  const btn = $('hornBtn');
+  const show = state === 'play' && hornCharges > 0;
+  btn.hidden = !show;
+  btn.disabled = !show;
+  $('hornCnt').textContent = String(hornCharges);
+}
+function checkHornEarn(dm) {
+  const earned = Math.floor(dm / HORN_STEP);
+  if (earned > hornEarned) {
+    hornCharges += earned - hornEarned;
+    hornEarned = earned;
+    renderHornBtn();
+  }
+}
+function findHornMove(carList, hx, t, F) {
+  const pLane = hx < -LANE_W / 2 ? 0 : hx > LANE_W / 2 ? 2 : 1;
+  let target = null, bestRel = Infinity;
+  for (const c of carList) {
+    if (c.ignored || c.changing) continue;
+    const rel = carPos(c, t) - F;
+    if (rel + c.L / 2 <= HAM_HL || rel > 220) continue;
+    const inPath = Math.abs(c.x - hx) < c.W / 2 + HAM_HW + 1.1 || c.lane === pLane;
+    if (inPath && rel < bestRel) { bestRel = rel; target = c; }
+  }
+  if (!target) return null;
+  const cands = [target.lane - 1, target.lane + 1].filter(l => l >= 0 && l <= 2);
+  cands.sort((a, b) => Math.abs(LANES[b] - hx) - Math.abs(LANES[a] - hx));
+  const cPosNow = carPos(target, t), cPosFut = carPos(target, t + 0.45);
+  for (const tl of cands) {
+    const tx_ = LANES[tl];
+    if (Math.abs(tx_ - hx) < target.W / 2 + HAM_HW + 0.35) continue;
+    let occupied = false;
+    for (const o of carList) {
+      if (o === target || o.ignored) continue;
+      const oLane = o.targetLane != null ? o.targetLane : o.lane;
+      const nearX = oLane === tl || Math.abs(o.x - tx_) < (target.W + o.W) / 2 + 0.3;
+      if (!nearX) continue;
+      const minGap = (target.L + o.L) / 2 + 4.5;
+      if (Math.abs(carPos(o, t) - cPosNow) < minGap || Math.abs(carPos(o, t + 0.45) - cPosFut) < minGap) {
+        occupied = true; break;
+      }
+    }
+    if (!occupied) return { car: target, targetLane: tl, targetX: tx_ };
+  }
+  return null;
+}
+function shakeHornBtn() {
+  const btn = $('hornBtn');
+  if (hornShakeTimer) { clearTimeout(hornShakeTimer); hornShakeTimer = 0; }
+  btn.classList.remove('shake');
+  void btn.offsetWidth;
+  btn.classList.add('shake');
+  hornShakeTimer = setTimeout(() => { btn.classList.remove('shake'); hornShakeTimer = 0; }, 350);
+}
+function triggerHorn() {
+  if (state !== 'play' || hornCharges <= 0) return;
+  const mv = findHornMove(cars, sim.hx, sim.t, sim.F);
+  if (!mv) {
+    sHorn(true);
+    shakeHornBtn();
+    return;
+  }
+  hornCharges = Math.max(0, hornCharges - 1);
+  mv.car.lane = mv.targetLane;
+  mv.car.targetLane = mv.targetLane;
+  mv.car.targetX = mv.targetX;
+  mv.car.changing = true;
+  sHorn(false);
+  vibrate(25);
+  renderHornBtn();
+}
+$('hornBtn').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  initAudio();
+  triggerHorn();
+});
+$('hornBtn').addEventListener('click', e => {
+  if (e.detail === 0) { initAudio(); triggerHorn(); }
+});
+
 // ===== ゲームの流れ =====
 const DT = 1 / 120, LAT_V = 32; // 横へ動く速さの上限 m/s
 let state = 'ready'; // ready / play / crash / over
 const sim = { t: 0, pt: 0, F: 0, pF: 0, vis: 0, pvis: 0, v: V0, hx: 0, phx: 0, tx: 0, ct: 0, pct: 0, Fc: 0, vc: 0 };
-let endDist = 0, crashCar = null, crashInfo = null, shake = 0;
+let endDist = 0, crashCar = null, crashInfo = null, shake = 0, slowMoT = 0, timeScale = 1;
 function reset(keepRank) {
   for (const c of cars) if (c.g) scene.remove(c.g);
   cars = []; laneLast = [null, null, null]; prevFree = [0, 1, 2]; genRow.lastTk = undefined;
@@ -1583,11 +2023,18 @@ function reset(keepRank) {
   Object.assign(sim, { t: 0, pt: 0, F: 0, pF: 0, v: V0, hx: 0, phx: 0, tx: 0, ct: 0, pct: 0, Fc: 0, vc: 0 });
   ensureRows(0, 0);
   state = 'ready'; endDist = 0; crashCar = null; crashInfo = null;
-  beatToday = false; beatAll = false; clearCelebration();
+  shake = 0; slowMoT = 0; timeScale = 1; invulnT = 0;
+  beatToday = false; beatAll = false; beatChallenge = false; milestoneIdx = 0; clearCelebration();
+  hornCharges = 0; hornEarned = 0; renderHornBtn();
+  resetCoinSchedule(); renderHudStats();
+  hamRoot.visible = true;
   hamRoot.position.set(0, 0, 0); hamRoot.rotation.set(0, Math.PI, 0); hamFlip.rotation.set(0, 0, 0); hamPose.rotation.set(0, 0, 0); stars.visible = false;
   camPose.init = false;
-  $('result').hidden = true; $('dim').classList.remove('on'); $('dist').classList.remove('off'); $('hint').classList.remove('off');
+  $('result').hidden = true; $('dim').classList.remove('on'); $('dist').classList.remove('off'); $('hudStats').classList.remove('off'); $('hint').classList.remove('off');
+  $('startHud').hidden = false;
   $('nameBar').hidden = !RANK_URL;
+  renderChallengeBanner();
+  renderSkinPicker();
   if (claimedName) { editingName = false; $('startName').value = claimedName; $('rkName').value = claimedName; }
   startMsgKey = ''; startMsgKind = ''; renderStartName();
   tgtSX = tgtSY = 0; distShown = -1;
@@ -1598,6 +2045,7 @@ function firstInput() {
   if (state !== 'ready') return;
   state = 'play';
   $('hint').classList.add('off');
+  $('startHud').hidden = true;
   $('nameBar').hidden = true;
   if (document.activeElement === $('startName')) $('startName').blur();
   if (editingName && claimedName) { editingName = false; syncNames(claimedName, ''); }
@@ -1608,8 +2056,13 @@ function firstInput() {
 function crash(c, rel) {
   state = 'crash'; crashCar = c;
   bgmStop();
+  invulnT = 0; hamRoot.visible = true;
+  slowMoT = 0.8; timeScale = 0.25;
+  renderHornBtn();
   sim.Fc = sim.F; sim.vc = c.v; sim.ct = sim.pct = 0;
-  endDist = Math.floor(sim.F); rkEnd();
+  endDist = Math.floor(sim.F);
+  if (endDist > bestDist) { bestDist = endDist; store.set('best', bestDist); renderSkinPicker(); }
+  rkEnd();
   const rear = rel - c.L / 2 > -0.1; // 後ろからぶつかった（横からではない）
   const relC = carPos(c, sim.t) - sim.F;
   crashInfo = {
@@ -1617,7 +2070,7 @@ function crash(c, rel) {
     to: V3(c.x + clamp(sim.hx - c.x, -0.3, 0.3), c.T.roofY, -relC + c.T.roofZ),
     side: (c.x > 0 ? -1 : 1), flags: {}, rear,
   };
-  sBoing(); sSqueak(); shake = 1;
+  sBoing(); sSqueak(); shake = 1; vibrate(80);
   puff(V3(sim.hx, 0.4, rear ? -(relC - c.L / 2) + 0.1 : -HAM_HL), 9, 2.0);
   dragId = null; keys.clear();
 }
@@ -1632,16 +2085,28 @@ function step() {
   }
   if (state === 'play') {
     sim.t += DT; sim.F = D(sim.t); sim.v = vAt(sim.t); sim.vis += sim.v * DT;
+    if (invulnT > 0) invulnT = Math.max(0, invulnT - DT);
     sim.tx = clamp(sim.tx + keyAxis() * 21 * DT, -XLIM, XLIM);
     sim.hx += clamp((sim.tx - sim.hx) * 28 * DT, -LAT_V * DT, LAT_V * DT);
     ensureRows(sim.t, sim.F);
+    maybeSpawnCoin();
     for (const c of cars) {
+      if (c.ignored) continue;
+      if (c.targetX != null) {
+        const diff = c.targetX - c.x;
+        const stepX = clamp(diff, -14 * DT, 14 * DT);
+        c.x += stepX;
+        if (Math.abs(c.targetX - c.x) < 0.02) { c.x = c.targetX; c.targetX = null; c.changing = false; }
+      }
       const rel = carPos(c, sim.t) - sim.F;
       const dx = Math.abs(sim.hx - c.x);
       if (Math.abs(rel) < c.L / 2 + HAM_HL) {
-        if (dx < c.W / 2 + HAM_HW) { crash(c, rel); return; }
+        if (dx < c.W / 2 + HAM_HW) {
+          if (invulnT > 0) continue;
+          if (extraLives > 0) { useExtraLife(c); continue; }
+          crash(c, rel); return;
+        }
       }
-      // 横を抜けるSound（車のおしりが近づいた時）
       // 横を抜けるSound（真横に来る約 0.35 秒前に鳴らし始める。近づくSoundから）
       const rv = sim.v - c.v;
       if (!c.wh && rel < (rv * 0.35)) {
@@ -1652,8 +2117,19 @@ function step() {
       if (!c.passed && rel < -c.L / 2 - HAM_HL) {
         c.passed = true;
         const gap = dx - c.W / 2 - HAM_HW;
-        if (gap < 0.45) sweatBurst(5);
+        if (gap < 0.45) { sweatBurst(5); vibrate(20); }
       }
+    }
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const co = coins[i];
+      const rel = co.F - sim.F;
+      if (Math.abs(rel) < HAM_HL + 0.85 && Math.abs(sim.hx - co.x) < HAM_HW + 0.95) {
+        if (co.m) scene.remove(co.m);
+        coins.splice(i, 1);
+        collectCoin();
+        continue;
+      }
+      if (rel < -20) { if (co.m) scene.remove(co.m); coins.splice(i, 1); }
     }
     rkCheckpoint(Math.floor(sim.F));
   } else {
@@ -1686,7 +2162,7 @@ function finish() {
 // ===== 描画 =====
 let gait = 0, stepAcc = 0, T = 0, distShown = -1, wantSnap = false, iconCam = null;
 const camPose = { init: false, x: 0, roll: 0, p: V3(), l: V3() };
-function render(alpha, dt = 0) {
+function render(alpha, dt = 0, realDt = dt) {
   const t = lerp(sim.pt, sim.t, alpha), F = lerp(sim.pF, sim.F, alpha), vis = lerp(sim.pvis, sim.vis, alpha), hx = lerp(sim.phx, sim.hx, alpha);
   const ct = lerp(sim.pct, sim.ct, alpha);
   const v = sim.v;
@@ -1698,15 +2174,28 @@ function render(alpha, dt = 0) {
   updPosts(vis); updSide(vis);
   // 車
   for (const c of cars) {
+    if (c.ignored) { if (c.g) c.g.visible = false; continue; }
     const rel = carPos(c, t) - F;
     if (rel > 700) { if (c.g) c.g.visible = false; continue; }
     if (!c.g) { c.g = buildCar(c.type, c.r); scene.add(c.g); }
     c.g.visible = true;
     c.g.position.set(c.x, 0, -rel);
+    c.g.rotation.y = c.changing && c.targetX != null ? clamp((c.x - c.targetX) * 0.08, -0.18, 0.18) : 0;
     carLod(c.g, rel);
+  }
+  // コイン
+  for (const co of coins) {
+    if (!co.m) continue;
+    const rel = co.F - F;
+    co.m.visible = rel < 320 && rel > -20;
+    if (co.m.visible) {
+      co.m.position.set(co.x, 0.85 + Math.sin(T * 5 + co.phase) * 0.12, -rel);
+      co.m.rotation.y = T * 3.6 + co.phase;
+    }
   }
   // ハムスター
   const running = state === 'ready' || state === 'play';
+  hamRoot.visible = state === 'play' && invulnT > 0 ? Math.sin(invulnT * Math.PI * 5) >= 0 : true;
   const latV = (sim.hx - sim.phx) / DT;
   if (running) {
     hamRoot.position.set(hx, 0, 0);
@@ -1798,7 +2287,14 @@ function render(alpha, dt = 0) {
     camPose.l.copy(chaseL).lerp(endL, k);
   }
   camera.position.copy(camPose.p);
-  shake = Math.max(0, shake - dt * 4);
+  if (shake > 0) {
+    if (!reduceMotion()) {
+      const sh = shake * shake * 0.22;
+      camera.position.x += Math.sin(T * 58) * sh;
+      camera.position.y += Math.cos(T * 73) * sh * 0.7;
+    }
+    shake = Math.max(0, shake - realDt * 3.2);
+  }
   camera.up.set(Math.sin(camPose.roll), Math.cos(camPose.roll), 0);
   camera.lookAt(camPose.l);
   if (iconCam) { // 確認用: アイコンを撮るカメラ（正面から）
@@ -1814,7 +2310,15 @@ function render(alpha, dt = 0) {
   updPuffs(dt);
   // 距離（値が変わった時だけ書く）
   const dm = Math.floor(state === 'play' ? F : state === 'ready' ? 0 : endDist);
-  if (dm !== distShown) { distShown = dm; $('dist').innerHTML = `${dm}<small>m</small>`; if (state === 'play') checkCelebration(dm); }
+  if (dm !== distShown) {
+    distShown = dm;
+    $('dist').innerHTML = `${dm}<small>m</small>`;
+    if (state === 'play') {
+      const celebrated = checkCelebration(dm);
+      checkMilestones(dm, celebrated || !!celTimer);
+      checkHornEarn(dm);
+    }
+  }
   // 速さのぼかし: 道の先（80m 先）を中心に、外側ほど強く
   blurK = lerp(blurK, state === 'play' ? 0.05 + 0.06 * vk : 0, damp(state === 'play' ? 3 : 6, dt));
   tmpV.set(bendJS(BENDS.h1, 80) + bendJS(BENDS.h2, 80) + camPose.x, camera.position.y + bendJS(BENDS.v1, 80) - 0.6, -80).project(camera);
@@ -1895,15 +2399,57 @@ function present(k) {
   renderer.render(blurScene, orthoCam);
 }
 
+// ===== チャレンジリンク =====
+function sanitizeChallengeName(raw) {
+  return String(raw || '').replace(/[\u0000-\u001f\u007f<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+}
+function parseChallenge(search) {
+  try {
+    const p = new URLSearchParams(search || '');
+    const rawScore = p.get('score');
+    if (!rawScore || !/^\d+$/.test(rawScore.trim())) return null;
+    const score = parseInt(rawScore.trim(), 10);
+    if (!Number.isFinite(score) || score <= 0 || score > 500000) return null;
+    const name = sanitizeChallengeName(p.get('challenge') || '');
+    return { name, score };
+  } catch { return null; }
+}
+const challenge = parseChallenge(location.search);
+let beatChallenge = false;
+function renderChallengeBanner() {
+  const el = $('chalBanner');
+  if (!el) return;
+  if (!challenge || state !== 'ready') { el.hidden = true; el.textContent = ''; return; }
+  el.textContent = challenge.name ? L[lang].chalTarget(challenge.name, challenge.score) : L[lang].chalTargetNoName(challenge.score);
+  el.hidden = false;
+}
+function shareUrl(dist) {
+  const d = Math.max(0, Math.floor(Number(dist) || 0));
+  if (d <= 0) return URL_;
+  const params = new URLSearchParams();
+  const nm = cleanNm(claimedName || '');
+  if (nm) params.set('challenge', nm);
+  params.set('score', String(d));
+  return `${URL_}?${params.toString()}`;
+}
+function updateShareLink() {
+  const a = $('share');
+  const u = shareUrl(endDist);
+  a.href = `https://x.com/intent/post?text=${encodeURIComponent(L[lang].post(endDist))}&url=${encodeURIComponent(u)}`;
+  if (coarse) { a.removeAttribute('target'); a.removeAttribute('rel'); } else { a.target = '_blank'; a.rel = 'noopener'; }
+}
+
 // ===== Result =====
 function showResult() {
   $('rDist').innerHTML = `${endDist}<small>m</small>`;
-  const a = $('share');
-  a.href = `https://x.com/intent/post?text=${encodeURIComponent(L[lang].post(endDist))}&url=${encodeURIComponent(URL_)}`;
-  if (coarse) { a.removeAttribute('target'); a.removeAttribute('rel'); } else { a.target = '_blank'; a.rel = 'noopener'; }
+  updateShareLink();
   $('dist').classList.add('off');
+  $('hudStats').classList.add('off');
   $('result').hidden = false;
   renderRankBox();
+  if (claimedName && lastRes && lastRes.ok && !lastRes.sent && !lastRes.autoTried && !lastRes.submitting && lastRes.dist > 0) {
+    submitScore(true);
+  }
   prepareShare();
   aimResult();
 }
@@ -1926,7 +2472,7 @@ function restart() { $('rank').hidden = true; reset(); }
 $('again').onclick = restart;
 $('share').addEventListener('click', e => {
   if (shareCache?.busy) { e.preventDefault(); return; } // GIF ができるまでは押せない
-  const text = `${L[lang].post(endDist)}\n${URL_}`;
+  const text = `${L[lang].post(endDist)}\n${shareUrl(endDist)}`;
   if (coarse && navigator.share) {
     e.preventDefault();
     const file = shareFile();
@@ -2094,7 +2640,7 @@ function rkEnd() {
   rkCheckpoint(endDist);
   const me = rk;
   if (me) me.endT = performance.now();
-  lastRes = { dist: endDist, ok: !!RANK_URL && !!(me && me.ok && me.ready), sent: false, rk: me };
+  lastRes = { dist: endDist, ok: !!RANK_URL && !!(me && me.ok && me.ready), sent: false, autoTried: false, submitting: false, rk: me };
 }
 const rank = { tab: 'today', data: null, err: '', msg: '', busy: false, me: null };
 function renderRankBox() {
@@ -2109,7 +2655,9 @@ function renderRankBox() {
   $('rankBtn').hidden = !RANK_URL;
   $('rkBox').hidden = !RANK_URL;
   const msg = rank.msg || (lastRes && !lastRes.ok && !lastRes.sent ? 'rkOff' : '');
-  $('rkMsg').textContent = msg ? (typeof msg === 'object' ? L[lang].rkYou(msg.today, msg.all) : tx(msg)) : '';
+  if (!msg) $('rkMsg').textContent = '';
+  else if (typeof msg === 'object') $('rkMsg').textContent = (lastRes && lastRes.sent ? tx('rkSubmitted') + ' · ' : '') + L[lang].rkYou(msg.today, msg.all);
+  else $('rkMsg').textContent = tx(msg);
 }
 function renderRank() {
   $('tabToday').classList.toggle('on', rank.tab === 'today'); $('tabAll').classList.toggle('on', rank.tab === 'all');
@@ -2251,7 +2799,37 @@ function updConfetti(dt) {
     confettiCv.hidden = true;
   }
 }
+// ===== マイルストーン表示 =====
+const MILESTONES_BASE = [1000, 2500, 5000, 7500, 10000];
+let milestoneIdx = 0, mileTimer = 0;
+function milestoneAt(i) { return i < MILESTONES_BASE.length ? MILESTONES_BASE[i] : 10000 + (i - MILESTONES_BASE.length + 1) * 5000; }
+function clearMileBanner() {
+  if (mileTimer) { clearTimeout(mileTimer); mileTimer = 0; }
+  const b = $('mileBanner');
+  if (b) { b.hidden = true; b.className = ''; }
+}
+function showMileBanner(text) {
+  if (celTimer) return;
+  const b = $('mileBanner');
+  if (!b) return;
+  if (mileTimer) { clearTimeout(mileTimer); mileTimer = 0; }
+  b.textContent = text;
+  b.className = '';
+  b.hidden = false;
+  void b.offsetWidth;
+  b.classList.add('show');
+  mileTimer = setTimeout(() => { b.hidden = true; b.className = ''; mileTimer = 0; }, 1250);
+}
+function checkMilestones(dm, suppress) {
+  let crossed = 0;
+  while (dm >= milestoneAt(milestoneIdx)) {
+    crossed = milestoneAt(milestoneIdx);
+    milestoneIdx++;
+  }
+  if (crossed > 0 && !suppress && !celTimer) showMileBanner(`${crossed}m!`);
+}
 function clearCelebration() {
+  clearMileBanner();
   if (celTimer) { clearTimeout(celTimer); celTimer = 0; }
   const b = $('celBanner');
   b.hidden = true;
@@ -2265,12 +2843,13 @@ function clearCelebration() {
   }
   confettiCv.hidden = true;
 }
-function celebrate(kind) {
+function celebrate(kind, customText) {
+  clearMileBanner();
   const big = kind === 'all';
   const b = $('celBanner');
   if (celTimer) { clearTimeout(celTimer); celTimer = 0; }
-  b.textContent = tx(big ? 'celAll' : 'celToday');
-  b.className = big ? 'all' : 'today';
+  b.textContent = customText || tx(big ? 'celAll' : 'celToday');
+  b.className = kind === 'chal' ? 'chal' : big ? 'all' : 'today';
   b.hidden = false;
   void b.offsetWidth;
   b.classList.add('show');
@@ -2278,18 +2857,26 @@ function celebrate(kind) {
   spawnConfetti(big);
 }
 function checkCelebration(dm) {
-  if (state !== 'play') return;
+  if (state !== 'play') return false;
   const hitAll = !beatAll && topAll > 0 && dm > topAll;
   const hitToday = !beatToday && topToday > 0 && dm > topToday;
-  if (!hitAll && !hitToday) return;
+  const hitChal = !!(challenge && !beatChallenge && dm > challenge.score);
+  if (!hitAll && !hitToday && !hitChal) return false;
   if (hitAll) {
     beatAll = true;
     if (topToday > 0 && dm > topToday) beatToday = true;
+    if (hitChal) beatChallenge = true;
     celebrate('all');
-  } else {
+  } else if (hitToday) {
     beatToday = true;
+    if (hitChal) beatChallenge = true;
     celebrate('today');
+  } else {
+    beatChallenge = true;
+    const msg = challenge.name ? L[lang].chalBeat(challenge.name) : L[lang].chalBeatNoName(challenge.score);
+    celebrate('chal', msg);
   }
+  return true;
 }
 async function loadRank() {
   rank.err = ''; renderRank();
@@ -2372,6 +2959,7 @@ async function claimUsername(rawName) {
     store.set('name', finalName);
     syncNames(finalName, '');
     renderRankBox();
+    if (!$('result').hidden) updateShareLink();
   }
   return j;
 }
@@ -2404,51 +2992,72 @@ $('startNameForm').onsubmit = async e => {
     $('startNameBtn').disabled = false;
   }
 };
-$('rkForm').onsubmit = async e => {
-  e.preventDefault();
-  if (rank.busy || !lastRes || lastRes.sent || !lastRes.ok) return;
+async function submitScore(isAuto = false) {
+  const res = lastRes;
+  if (rank.busy || !res || res.sent || res.submitting || !res.ok || res.dist <= 0) return;
+  if (isAuto) {
+    if (!claimedName || res.autoTried) return;
+    res.autoTried = true;
+  }
   const name = claimedName ? cleanNm(claimedName) : cleanNm($('rkName').value);
-  if (name.length < 2) { rank.msg = 'rkNg'; renderRankBox(); $('rkName').focus(); return; }
-  store.set('name', name); syncNames(name, ''); $('rkName').blur();
-  rank.msg = ''; rank.busy = true; renderRankBox();
-  const me = lastRes.rk;
+  if (name.length < 2) {
+    if (!isAuto) { rank.msg = 'rkNg'; renderRankBox(); $('rkName').focus(); }
+    return;
+  }
+  store.set('name', name); syncNames(name, '');
+  if (!isAuto) $('rkName').blur();
+  res.submitting = true;
+  rank.msg = isAuto ? 'rkSending' : '';
+  rank.busy = true;
+  renderRankBox();
+  const me = res.rk;
   try {
     let finalName = name;
     if (!claimedName || claimedName.toLowerCase() !== name.toLowerCase()) {
       const cj = await claimUsername(name);
+      if (lastRes !== res) { res.submitting = false; return; }
       if (!cj || !cj.ok) {
-        rank.busy = false;
+        res.submitting = false; rank.busy = false;
         rank.msg = cj && cj.error === 'taken' ? 'rkTaken' : cj && cj.error === 'ng' ? 'rkNg' : cj && cj.error === 'wait' ? 'rkWait' : 'rkBad';
         renderRankBox(); return;
       }
       finalName = cj.name || name;
     }
     await me.chain;
-    if (!me.ok || !me.ready) { rank.busy = false; lastRes.ok = false; rank.msg = 'rkBad'; renderRankBox(); return; }
-    const sendSubmit = nm => rpost({ act: 'submit', tok: me.tok, name: nm, session: sessionId, dist: lastRes.dist, sec: Math.max(0, Math.floor((me.endT - me.goAt) / 1000)), dev: devId }, 3);
+    if (lastRes !== res) { res.submitting = false; return; }
+    if (!me.ok || !me.ready) { res.submitting = false; rank.busy = false; res.ok = false; rank.msg = 'rkBad'; renderRankBox(); return; }
+    const sendSubmit = nm => rpost({ act: 'submit', tok: me.tok, name: nm, session: sessionId, dist: res.dist, sec: Math.max(0, Math.floor((me.endT - me.goAt) / 1000)), dev: devId }, 3);
     let j = await sendSubmit(finalName);
+    if (lastRes !== res) { res.submitting = false; return; }
     if (j && !j.ok && j.error === 'unclaimed') {
       clearClaimed(); editingName = false;
       const cj = await claimUsername(finalName);
+      if (lastRes !== res) { res.submitting = false; return; }
       if (!cj || !cj.ok) {
-        rank.busy = false;
+        res.submitting = false; rank.busy = false;
         rank.msg = cj && cj.error === 'taken' ? 'rkTaken' : cj && cj.error === 'ng' ? 'rkNg' : cj && cj.error === 'wait' ? 'rkWait' : 'rkBad';
         renderStartName(); renderRankBox(); return;
       }
       finalName = cj.name || finalName;
       j = await sendSubmit(finalName);
+      if (lastRes !== res) { res.submitting = false; return; }
     }
-    rank.busy = false;
+    res.submitting = false; rank.busy = false;
     if (j && j.ok) {
-      lastRes.sent = true; rankClear(); rank.me = { name: finalName, dist: lastRes.dist }; rank.data = { today: j.today || [], all: j.all || [] }; setTopScores(j); rank.msg = j.rank;
-      renderRankBox(); $('rank').hidden = false; renderRank();
+      res.sent = true; rankClear(); rank.me = { name: finalName, dist: res.dist }; rank.data = { today: j.today || [], all: j.all || [] }; setTopScores(j); rank.msg = j.rank;
+      renderRankBox();
+      if (!isAuto) { $('rank').hidden = false; renderRank(); }
     } else {
       if (j && j.error === 'taken') { clearClaimed(); editingName = false; renderStartName(); }
       rank.msg = j && j.error === 'taken' ? 'rkTaken' : j && j.error === 'ng' ? 'rkNg' : j && j.error === 'wait' ? 'rkWait' : 'rkBad';
       renderRankBox();
     }
-  } catch { rank.busy = false; rank.msg = 'rkFail'; renderRankBox(); }
-};
+  } catch {
+    res.submitting = false;
+    if (lastRes === res) { rank.busy = false; rank.msg = 'rkFail'; renderRankBox(); }
+  }
+}
+$('rkForm').onsubmit = e => { e.preventDefault(); submitScore(false); };
 
 // ===== Language =====
 function applyLang() {
@@ -2458,11 +3067,16 @@ function applyLang() {
   $('back').textContent = tx('back');
   $('setTitle').textContent = tx('set'); $('gear').setAttribute('aria-label', tx('set'));
   $('lblSound').textContent = tx('sound'); $('lblBgm').textContent = tx('bgm'); $('lblLang').textContent = tx('langL');
+  $('skinTitle').textContent = tx('skins');
+  $('skinBar').setAttribute('aria-label', tx('skins'));
+  $('hornBtn').setAttribute('aria-label', tx('horn'));
   $('howTitle').textContent = tx('howT'); $('howText').textContent = tx('how');
   $('again').textContent = tx('again'); shareLabel();
   $('rkTitle').textContent = tx('rank'); $('tabToday').textContent = tx('tabToday'); $('tabAll').textContent = tx('tabAll');
   $('rkName').placeholder = tx('rkName'); $('rkSend').textContent = tx('rkSend');
   $('startName').placeholder = tx('rkName'); $('startNameBtn').textContent = tx('nameSave'); $('startNameChange').textContent = tx('nameChange'); renderStartName();
+  renderSkinPicker();
+  renderChallengeBanner();
   if (!$('rank').hidden) renderRank();
   if (!$('result').hidden) showResult();
 }
@@ -2471,22 +3085,30 @@ $('lang').onchange = () => { lang = $('lang').value; store.set('lang', lang); ap
 // ===== ループ（固定刻み＋補間） =====
 let last = performance.now(), accT = 0, paused = false, qFrames = 0, qSum = 0, qStage = 0;
 function loop(nowMs) {
-  const dt = Math.min(0.05, Math.max(0, (nowMs - last) / 1000)); last = nowMs;
+  const realDt = Math.min(0.05, Math.max(0, (nowMs - last) / 1000)); last = nowMs;
+  if (slowMoT > 0) {
+    slowMoT = Math.max(0, slowMoT - realDt);
+    timeScale = slowMoT > 0.15 ? 0.25 : slowMoT > 0 ? lerp(1, 0.25, slowMoT / 0.15) : 1;
+  } else {
+    timeScale = 1;
+  }
+  const dt = realDt * timeScale;
   T += dt;
   // 重い端末は、毛の層と解像度を減らす
-  if (T > 1.5 && qStage < 2) { qFrames++; qSum += dt; if (qFrames >= 50) { const avg = qSum / qFrames; qFrames = 0; qSum = 0; if (avg > 0.028) { qStage++; blurOn = false; if (blurRT) { blurRT.dispose(); blurRT = null; } setShells(qStage === 1 ? Math.min(Q.shell, 10) : 7); PR = Math.min(PR, qStage === 1 ? 1.5 : 1.1); renderer.setPixelRatio(PR); resize(); } } }
+  if (T > 1.5 && qStage < 2) { qFrames++; qSum += realDt; if (qFrames >= 50) { const avg = qSum / qFrames; qFrames = 0; qSum = 0; if (avg > 0.028) { qStage++; blurOn = false; if (blurRT) { blurRT.dispose(); blurRT = null; } setShells(qStage === 1 ? Math.min(Q.shell, 10) : 7); PR = Math.min(PR, qStage === 1 ? 1.5 : 1.1); renderer.setPixelRatio(PR); resize(); } } }
   accT += dt;
   while (accT >= DT) { if (!paused) step(); accT -= DT; }
   const alpha = accT / DT;
   updWind(sim.v, state === 'ready' || state === 'play');
-  render(alpha, dt);
-  updConfetti(dt);
+  render(alpha, dt, realDt);
+  updConfetti(realDt);
   if (wantSnap) { wantSnap = false; takeSnap(); }
   requestAnimationFrame(loop);
 }
 
 // ===== 開始 =====
 bendAll(scene);
+applySkin(selectedSkin, false);
 // ワイプに映す物（ハムスター・道・草・ガードレール・空・光）
 applyLang();
 reset();
