@@ -1,0 +1,7 @@
+name = "manig-platform"
+pages_build_output_dir = "."
+compatibility_date = "2025-05-01"
+
+[[r2_buckets]]
+binding = "RANKINGS"
+bucket_name = "platform-rankings"
