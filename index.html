@@ -202,7 +202,7 @@
   <link rel="modulepreload" href="./addons/geometries/RoundedBoxGeometry.js">
   <script>
     // CDN が読めないときの一言
-    setTimeout(() => { if (!window.BH_READY) { const m = document.getElementById('msg'); m.style.display = 'flex'; m.textContent = 'Failed to load. Please reload. / 読み込めませんでした。再読み込みしてください。'; } }, 10000);
+    setTimeout(() => { if (!window.BH_READY) { const m = document.getElementById('msg'); m.style.display = 'flex'; m.textContent = 'Failed to load. Please reload. / 読み込めませんでした。再読み込みしてください。'; } }, 30000);
   </script>
 </head>
 <body>
@@ -3167,7 +3167,6 @@ if (DBG) {
 }
 </script>
   <!-- Result画面の「次のおすすめ」カード（../../ad.js の説明を参照） -->
-  <script src="../../ad.js" data-result="#result" data-inline="#adSlot"></script>
 <!-- site-links: Settings panelのプライバシーポリシー・利用規約リンク（全ページから飛べるように）。文言はページのLanguageに合わせる -->
 <style>#siteLinks a{display:block;padding:9px 0;color:#1a5fb4;text-decoration:underline;font-size:14px;font-weight:600}#siteLinks a+a{border-top:1px solid rgba(0,0,0,.08)}</style>
 <script>
