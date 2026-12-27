@@ -211,6 +211,9 @@
     .btn:disabled { opacity: .5; }
     #rkMsg { margin: 0; min-height: 1.2em; font-size: 14px; font-weight: 700; text-align: center; color: #4a5f80; }
     #rkMsg:empty { display: none; }
+    #shareNote { margin: 2px 0 0; min-height: 0; font-size: 12px; font-weight: 700; text-align: center; color: #5c6f8c; line-height: 1.35; }
+    #shareNote:empty { display: none; }
+    #shareNote a { color: #1a5fb4; text-decoration: underline; margin-left: 6px; white-space: nowrap; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
     #adSlot { width: 100%; flex: none; }
     #result-ad.inline { background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(36,50,79,.15); }
@@ -367,6 +370,7 @@
           <button id="toModeBtn" class="btn x" type="button" hidden>Mode Select</button>
           <button id="again" class="btn">Play again</button>
         </div>
+        <p id="shareNote" role="status" aria-live="polite"></p>
       </div>
     </div>
     <!-- Ranking（Today・All time。RANK_URL が空なら出さない） -->
@@ -411,6 +415,7 @@ const L = {
         raceBest: t => `ベストタイム: ${t}`, raceNewBest: t => `🏆 自己ベスト更新！ ${t}`, raceNoBest: '初回クリア！',
         backMode: 'モード選択へ', ord: p => p + '位', raceStill: m => `${m.toLocaleString()}m`,
         racePost: (p, t) => `「走り屋ハム」Ham Race 10km で ${p}（${t}）！\n${TAG}`,
+        gifFallback: 'GIFを作成できませんでした（画像で保存できます）', gifDl: '画像を保存',
         post: d => `「走り屋ハム」で高速道路を${d}m爆走した\n${TAG}` },
   ko: { title: '스트리트 레이서 햄', back: '← 홈으로', set: '설정', sound: '소리', bgm: 'BGM (트랜스)', langL: '언어', howT: '놀이 방법',
         how: '스트리트 레이서 햄는 고속도로를 자동차보다 훨씬 빠르게 달리는 햄스터를 조종하는 게임입니다. 화면을 좌우로 드래그하면(PC는 마우스 드래그나 좌우 화살표 키) 햄스터가 차선을 좌우로 옮겨 다닙니다. 앞에서 달리는 자동차나 트럭, 버스에 부딪히면 끝. 속도는 점점 빨라지고 자동차도 늘어납니다. 자동차 사이를 아슬아슬하게 빠져나가며 얼마나 멀리 달릴 수 있는지 도전해 보세요. 달린 거리는 랭킹에 등록할 수 있습니다.',
@@ -427,6 +432,7 @@ const L = {
         raceBest: t => `최고 기록: ${t}`, raceNewBest: t => `🏆 최고 기록 갱신! ${t}`, raceNoBest: '첫 완주!',
         backMode: '모드 선택', ord: p => p + '위', raceStill: m => `${m.toLocaleString()}m`,
         racePost: (p, t) => `「스트리트 레이서 햄」Ham Race 10km ${p} (${t})!\n${TAG}`,
+        gifFallback: 'GIF를 만들 수 없어 이미지로 저장할 수 있습니다', gifDl: '이미지 저장',
         post: d => `「스트리트 레이서 햄」에서 고속도로를 ${d}m 폭주했다\n${TAG}` },
   en: { title: 'Street Racer Ham', back: '← Home', set: 'Settings', sound: 'Sound', bgm: 'Music (Trance)', langL: 'Language', howT: 'How to play',
         how: 'Street Racer Ham is a game where you steer a hamster that runs down the highway much faster than the cars. Drag left or right on the screen (on a computer, drag with the mouse or use the left and right arrow keys) to move the hamster across the lanes. Bump into a car, truck or bus ahead and it is over. The speed keeps rising and the traffic gets heavier. Squeeze through the gaps between the cars and see how far you can run. You can enter your distance in the ranking.',
@@ -443,6 +449,7 @@ const L = {
         raceBest: t => `Best time: ${t}`, raceNewBest: t => `🏆 New Best Time! ${t}`, raceNoBest: 'First finish!',
         backMode: 'Mode select', ord: p => p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : p + 'th', raceStill: m => `${m.toLocaleString()}m`,
         racePost: (p, t) => `I finished ${p} (${t}) in Street Racer Ham's 10km Ham Race!\n${TAG}`,
+        gifFallback: 'GIF unavailable — download result image instead', gifDl: 'Download image',
         post: d => `My hamster blasted ${d}m down the highway in Street Racer Ham\n${TAG}` },
   th: { title: 'แฮมนักซิ่ง', back: '← กลับหน้าแรก', set: 'ตั้งค่า', sound: 'เสียง', bgm: 'เพลง (ทรานซ์)', langL: 'ภาษา', howT: 'วิธีเล่น',
         how: 'แฮมนักซิ่งเป็นเกมที่คุณบังคับแฮมสเตอร์ที่วิ่งบนทางด่วนเร็วกว่ารถยนต์มาก ลากหน้าจอไปทางซ้ายหรือขวา (บนคอมพิวเตอร์ใช้การลากเมาส์หรือปุ่มลูกศรซ้ายขวา) แฮมสเตอร์จะย้ายเลนไปทางซ้ายหรือขวา ถ้าชนรถยนต์ รถบรรทุก หรือรถบัสที่วิ่งอยู่ข้างหน้าก็จบเกม ความเร็วจะเพิ่มขึ้นเรื่อย ๆ และรถก็จะมากขึ้น ลองแทรกผ่านช่องว่างระหว่างรถแบบเฉียดฉิวแล้วดูว่าจะวิ่งไปได้ไกลแค่ไหน ระยะทางที่วิ่งได้สามารถลงอันดับได้',
@@ -459,6 +466,7 @@ const L = {
         raceBest: t => `เวลาดีที่สุด: ${t}`, raceNewBest: t => `🏆 สถิติใหม่! ${t}`, raceNoBest: 'เข้าเส้นชัยครั้งแรก!',
         backMode: 'เลือกโหมด', ord: p => 'ที่ ' + p, raceStill: m => `${m.toLocaleString()}m`,
         racePost: (p, t) => `เข้าเส้นชัย ${p} (${t}) ใน Ham Race 10km เกมแฮมนักซิ่ง!\n${TAG}`,
+        gifFallback: 'สร้าง GIF ไม่ได้ — ดาวน์โหลดรูปภาพผลลัพธ์แทน', gifDl: 'ดาวน์โหลดรูปภาพ',
         post: d => `ซิ่งไปบนทางด่วนได้ ${d}m ใน "แฮมนักซิ่ง"\n${TAG}` },
 };
 const autoLang = () => { for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || '']) { const c = l.toLowerCase().slice(0, 2); if (L[c]) return c; } return 'en'; };
@@ -904,6 +912,14 @@ function sBoost() {
 function sBump() {
   tone('sine', 240, 120, 0.13, 0.26, 0, 0.003);
   voice(980 + Math.random() * 180, ['i', 'u'], 0.13, 0.2);
+}
+function sRivalCrash(vol = 0.4, pan = 0) {
+  if (!ac || !soundOn || vol <= 0.02) return;
+  const v = clamp(vol, 0.02, 0.85);
+  const p = clamp(pan, -1, 1);
+  tone('sine', 165, 62, 0.2, 0.34 * v, 0, 0.003);
+  noiseShot(0.14, 0.28 * v, 'lowpass', 780, 0.8, 0, 180, p);
+  voice(1120 + Math.random() * 220, ['i', 'u'], 0.16, 0.18 * v);
 }
 function sRaceFinish(win) {
   const notes = win ? [523, 659, 784, 1047, 1319] : [440, 523, 659, 784];
@@ -2152,19 +2168,19 @@ const RIVAL_SPECS = [
   {
     id: 'mochi', name: 'Mochi', color: '#38bdf8',
     base: '#4eb8e8', dark: '#2378a8', cream: '#bce7f9', belly: '#f0faff', lid: '#359bd0', ear: '#9dd5f0', earE: '#257099', skin: '#e8b0b8',
-    startX: -3.9, baseFactor: 1.005, rubberUp: 0.16, rubberDown: 0.12, dodgeDist: 64, dodgeSkill: 0.85, paceAmp: 0.025, paceFreq: 0.23, pacePhase: 0,
+    startX: -3.9, baseFactor: 1.005, rubberUp: 0.17, rubberDown: 0.12, dodgeDist: 62, dodgeSkill: 0.88, paceAmp: 0.025, paceFreq: 0.23, pacePhase: 0,
     acc: 'band',
   },
   {
     id: 'biscuit', name: 'Biscuit', color: '#4ade80',
     base: '#5fd487', dark: '#2c9354', cream: '#c8f3d6', belly: '#f2fff6', lid: '#46b56d', ear: '#a6e6b8', earE: '#2b8a4e', skin: '#ebb0aa',
-    startX: -1.95, baseFactor: 0.992, rubberUp: 0.15, rubberDown: 0.11, dodgeDist: 74, dodgeSkill: 0.9, paceAmp: 0.03, paceFreq: 0.19, pacePhase: 2.1,
+    startX: -1.95, baseFactor: 0.992, rubberUp: 0.16, rubberDown: 0.11, dodgeDist: 68, dodgeSkill: 0.92, paceAmp: 0.03, paceFreq: 0.19, pacePhase: 2.1,
     acc: 'helmet',
   },
   {
     id: 'taro', name: 'Taro', color: '#e879f9',
     base: '#c97ae8', dark: '#883fa8', cream: '#ecd2f8', belly: '#fcf5ff', lid: '#a95ec9', ear: '#e2b2f5', earE: '#7b3599', skin: '#e8b0c0',
-    startX: 1.95, baseFactor: 0.985, rubberUp: 0.175, rubberDown: 0.105, dodgeDist: 56, dodgeSkill: 0.8, paceAmp: 0.028, paceFreq: 0.27, pacePhase: 4.2,
+    startX: 1.95, baseFactor: 0.985, rubberUp: 0.185, rubberDown: 0.105, dodgeDist: 56, dodgeSkill: 0.84, paceAmp: 0.028, paceFreq: 0.27, pacePhase: 4.2,
     acc: 'scarf',
   },
 ];
@@ -2174,7 +2190,7 @@ let hamBestTime = (() => { const v = Number(store.get('hamBestTime', 0)); return
 let raceElapsed = 0, cdTimer = 0, cdShown = 0, goFlashT = 0;
 let playerBoostT = 0, playerHitT = 0, playerBumpT = 0, playerBumpCd = 0;
 let playerFinishTime = null, playerFinishPos = 0, finishOrder = [], raceNewBest = false;
-let boosts = [], nextBoostDist = 420;
+let boosts = [], nextBoostDist = 150;
 const rivalEyeBallGeo = new THREE.SphereGeometry(0.035, 16, 12);
 const rivalHlGeo = new THREE.SphereGeometry(0.007, 8, 6);
 const rivalLegGeo = new THREE.CapsuleGeometry(0.03, 0.07, 4, 8);
@@ -2283,11 +2299,12 @@ const rivals = RIVAL_SPECS.map((spec, idx) => ({
   ...spec, idx, bit: 1 << (idx + 1),
   mesh: buildRivalMesh(spec),
   F: 0, pF: 0, x: spec.startX, px: spec.startX, tx: spec.startX, lane: 1,
-  v: V0, hitT: 0, bumpT: 0, bumpCd: 0, boostT: 0, laneCd: 0, gait: idx * 1.4,
+  v: V0, hitT: 0, hitSpin: 1, bounceVx: 0, bumpT: 0, bumpCd: 0, boostT: 0, laneCd: 0, gait: idx * 1.4,
+  mistakeCar: null, mistakeMode: '', nextMistakeF: 450 + Math.random() * 400, dodgeGraceF: 0, hits: 0,
   finishTime: null, finishPos: 0,
 }));
 
-// 3D Boost Pickup (glowing star + lightning bolt ring)
+// 3D Boost Pickup (glowing star + lightning bolt ring; shared active/dim materials for performance)
 const boostStarGeo = new THREE.OctahedronGeometry(0.58, 0);
 const boostCoreMat = std('#fde047', 0.15, 0.3, { emissive: '#facc15', emissiveIntensity: 0.9 });
 const boostHaloGeo = new THREE.TorusGeometry(0.76, 0.09, 8, 20);
@@ -2298,6 +2315,18 @@ boostBoltShape.lineTo(-0.14, -0.52); boostBoltShape.lineTo(0.28, 0.04); boostBol
 boostBoltShape.closePath();
 const boostBoltGeo = new THREE.ExtrudeGeometry(boostBoltShape, { depth: 0.14, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1 }).center();
 const boostBoltMat = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+const boostCoreMatDim = std('#e9d87c', 0.35, 0.15, { emissive: '#ca8a04', emissiveIntensity: 0.35, transparent: true, opacity: 0.5 });
+const boostHaloMatDim = new THREE.MeshBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.45, toneMapped: false });
+const boostBoltMatDim = new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.55, toneMapped: false });
+{
+  const _dimGrp = new THREE.Group();
+  _dimGrp.add(
+    new THREE.Mesh(boostStarGeo, boostCoreMatDim),
+    new THREE.Mesh(boostBoltGeo, boostBoltMatDim),
+    new THREE.Mesh(boostHaloGeo, boostHaloMatDim),
+  );
+  bendAll(_dimGrp);
+}
 function makeBoostMesh() {
   const g = new THREE.Group();
   const core = new THREE.Mesh(boostStarGeo, boostCoreMat); core.scale.set(0.75, 1.0, 0.75); g.add(core);
@@ -2307,11 +2336,18 @@ function makeBoostMesh() {
   bendAll(g);
   return { g, core, bolt, ring };
 }
+function setBoostDim(b, dimmed) {
+  b.dimmed = !!dimmed;
+  if (!b.obj) return;
+  b.obj.core.material = b.dimmed ? boostCoreMatDim : boostCoreMat;
+  b.obj.bolt.material = b.dimmed ? boostBoltMatDim : boostBoltMat;
+  b.obj.ring.material = b.dimmed ? boostHaloMatDim : boostHaloMat;
+}
 function clearBoosts() {
   for (const b of boosts) if (b.obj?.g) scene.remove(b.obj.g);
   boosts = [];
 }
-function pickClearRaceLane(dist) {
+function pickClearRaceLanes(dist) {
   const tHit = sim.t + Math.max(0, dist - sim.F) / Math.max(80, sim.v);
   const clear = [];
   for (let l = 0; l < 3; l++) {
@@ -2322,23 +2358,35 @@ function pickClearRaceLane(dist) {
     }
     if (!blocked) clear.push(l);
   }
-  return clear.length ? clear[(Math.random() * clear.length) | 0] : -1;
+  return clear;
 }
 function maybeSpawnBoost(maxF) {
-  if (maxF + 320 < nextBoostDist || nextBoostDist >= RACE_DIST - 120) return;
-  let spawnDist = nextBoostDist, lane = -1;
-  for (let tries = 0; tries < 6; tries++) {
-    lane = pickClearRaceLane(spawnDist);
-    if (lane >= 0) break;
-    spawnDist += 22;
-  }
-  if (lane >= 0 && spawnDist < RACE_DIST - 100) {
-    const obj = makeBoostMesh();
-    scene.add(obj.g);
-    boosts.push({ F: spawnDist, lane, x: LANES[lane], obj, phase: Math.random() * Math.PI * 2 });
-    nextBoostDist = spawnDist + 360 + Math.random() * 200;
-  } else {
-    nextBoostDist = spawnDist + 260;
+  let guard = 0;
+  while (guard++ < 3 && maxF + 340 >= nextBoostDist && nextBoostDist < RACE_DIST - 100) {
+    let spawnDist = nextBoostDist, clear = [];
+    for (let tries = 0; tries < 6; tries++) {
+      clear = pickClearRaceLanes(spawnDist);
+      if (clear.length) break;
+      spawnDist += 18;
+    }
+    if (clear.length && spawnDist < RACE_DIST - 90) {
+      const idx1 = (Math.random() * clear.length) | 0;
+      const lane1 = clear[idx1];
+      const spawnAt = (lane) => {
+        const obj = makeBoostMesh();
+        scene.add(obj.g);
+        boosts.push({ F: spawnDist, lane, x: LANES[lane], obj, phase: Math.random() * Math.PI * 2, takenMask: 0, dimmed: false });
+      };
+      spawnAt(lane1);
+      // ~35% chance to spawn a second boost in a different clear lane at the same distance
+      if (clear.length >= 2 && Math.random() < 0.35) {
+        const other = clear.filter(l => l !== lane1);
+        spawnAt(other[(Math.random() * other.length) | 0]);
+      }
+      nextBoostDist = spawnDist + 120 + Math.random() * 80;
+    } else {
+      nextBoostDist = spawnDist + 65 + Math.random() * 35;
+    }
   }
 }
 
@@ -2475,9 +2523,12 @@ function resetRivals() {
     r.F = r.pF = 0;
     r.x = r.px = r.tx = r.startX;
     r.lane = r.startX < -1.75 ? 0 : r.startX > 1.75 ? 2 : 1;
-    r.v = V0; r.hitT = 0; r.bumpT = 0; r.bumpCd = 0; r.boostT = 0; r.laneCd = 0;
+    r.v = V0; r.hitT = 0; r.hitSpin = 1; r.bounceVx = 0; r.bumpT = 0; r.bumpCd = 0; r.boostT = 0; r.laneCd = 0;
+    r.mistakeCar = null; r.mistakeMode = ''; r.nextMistakeF = 450 + Math.random() * 400; r.dodgeGraceF = 0; r.hits = 0;
     r.finishTime = null; r.finishPos = 0;
     r.mesh.root.visible = isRace();
+    r.mesh.root.position.y = 0;
+    r.mesh.root.rotation.set(0, Math.PI, 0);
     r.mesh.stars.visible = false;
     r.mesh.boostRing.visible = false;
   }
@@ -2532,9 +2583,48 @@ function stepCountdown() {
   }
 }
 function chooseRivalTargetX(r) {
-  // Check upcoming cars and optional nearby boost pickup
+  // Hold bounce-off lane briefly after hitting a car
+  if (r.hitT > 0.3) return r.tx;
+  // Clear stale mistake target
+  if (r.mistakeCar && ((r.mistakeCar.hitMask & r.bit) || carPos(r.mistakeCar, sim.t) - r.F < -8)) {
+    r.mistakeCar = null;
+    r.mistakeMode = '';
+  }
+  // Scheduled realistic driving mistake (~every 600-1200m): no-avoid into rear or late lane-change side clip
+  if (r.F >= r.nextMistakeF && r.hitT <= 0 && r.finishTime == null) {
+    if (!r.mistakeCar) {
+      let best = null, bestScore = 1e9;
+      for (const c of cars) {
+        if (c.hitMask & r.bit) continue;
+        const rel = carPos(c, sim.t) - r.F;
+        if (rel < 10 || rel > 86) continue;
+        const dx = Math.abs(c.x - r.x);
+        const sc = rel + dx * 5;
+        if (dx < LANE_W * 2.1 && sc < bestScore) { bestScore = sc; best = c; }
+      }
+      if (best) {
+        r.mistakeCar = best;
+        r.mistakeMode = Math.random() < 0.55 ? 'freeze' : 'clip';
+      }
+    }
+    if (r.mistakeCar) {
+      const c = r.mistakeCar;
+      const rel = carPos(c, sim.t) - r.F;
+      r.lane = c.x < -1.75 ? 0 : c.x > 1.75 ? 2 : 1;
+      if (r.mistakeMode === 'freeze') {
+        // Tunnel vision: fail to dodge, run into vehicle rear
+        return clamp(c.x, -XLIM, XLIM);
+      }
+      // Late lane change / side clip: aim toward vehicle rear corner, try to dodge too late
+      const clipSide = r.x >= c.x ? 1 : -1;
+      if (rel > 12) return clamp(c.x + clipSide * (c.W * 0.42), -XLIM, XLIM);
+      return clamp(c.x + clipSide * (c.W * 0.72 + HAM_HW), -XLIM, XLIM);
+    }
+  }
+  // Check upcoming cars and optional nearby boost pickup not yet taken by this rival
   let targetBoost = null, bestBoostRel = 95;
   for (const b of boosts) {
+    if (b.takenMask & r.bit) continue;
     const rel = b.F - r.F;
     if (rel > 8 && rel < bestBoostRel) { bestBoostRel = rel; targetBoost = b; }
   }
@@ -2562,15 +2652,15 @@ function chooseRivalTargetX(r) {
     r.lane = targetBoost.lane;
     return targetBoost.x;
   }
-  if (curDanger > 1.8 && r.laneCd <= 0) {
-    // Small realistic chance to react late so rivals occasionally clip traffic
-    if (curDanger > 4.5 && Math.random() > r.dodgeSkill) { r.laneCd = 0.25; return r.tx; }
+  if (curDanger > 2.0 && r.laneCd <= 0) {
+    // Natural chance to react late so rivals occasionally clip traffic organically (skipped during brief recovery grace)
+    if (r.F >= (r.dodgeGraceF || 0) && curDanger > 4.5 && Math.random() > r.dodgeSkill) { r.laneCd = 0.25 + Math.random() * 0.14; return r.tx; }
     let bestL = r.lane, bestScore = laneDanger[r.lane];
     for (let l = 0; l < 3; l++) {
       const sc = laneDanger[l] + Math.abs(l - r.lane) * 0.6;
       if (sc < bestScore) { bestScore = sc; bestL = l; }
     }
-    if (bestL !== r.lane) { r.lane = bestL; r.laneCd = 0.32 + Math.random() * 0.25; }
+    if (bestL !== r.lane) { r.lane = bestL; r.laneCd = 0.28 + Math.random() * 0.24; }
   }
   return LANES[r.lane];
 }
@@ -2604,7 +2694,7 @@ function raceFinish() {
   sRaceFinish(win);
   if (win) spawnConfetti(true);
   snap = null; shareCache = null;
-  wantSnap = true;
+  takeSnap();
   $('dim').classList.add('on');
   showResult();
 }
@@ -2642,29 +2732,34 @@ function stepRace() {
       rTargetV = vCruise * 0.62;
     } else {
       const diff = sim.F - r.F;
-      const rb = diff > 0 ? clamp(diff / 420, 0, 1) * r.rubberUp : -clamp(-diff / 420, 0, 1) * r.rubberDown;
+      const rb = diff > 0 ? clamp(diff / 300, 0, 1.25) * r.rubberUp : -clamp(-diff / 420, 0, 1) * r.rubberDown;
       const wave = Math.sin(raceElapsed * r.paceFreq + r.pacePhase) * r.paceAmp;
       rTargetV = vCruise * (r.baseFactor + rb + wave);
       if (r.boostT > 0) rTargetV *= BOOST_MULT;
-      if (r.hitT > 0) rTargetV *= lerp(1, 0.38, clamp(r.hitT / 1.1, 0, 1));
+      if (r.hitT > 0) rTargetV *= lerp(1, 0.34, clamp(r.hitT / 1.5, 0, 1));
       if (r.bumpT > 0) rTargetV *= lerp(1, 0.68, clamp(r.bumpT / 0.65, 0, 1));
       r.tx = clamp(chooseRivalTargetX(r), -XLIM, XLIM);
     }
-    r.v = lerp(r.v, rTargetV, damp(r.hitT > 0 ? 14 : 4.2, DT));
+    r.v = lerp(r.v, rTargetV, damp(r.hitT > 0 ? 12 : 4.4, DT));
     r.F += r.v * DT;
-    const latSpd = r.hitT > 0.5 ? 10 : 18;
-    r.x += clamp((r.tx - r.x) * 14 * DT, -latSpd * DT, latSpd * DT);
+    const latSpd = r.hitT > 0.5 ? 11 : 18;
+    const bounceStep = r.bounceVx ? r.bounceVx * DT : 0;
+    if (r.bounceVx) r.bounceVx *= Math.exp(-7.5 * DT);
+    if (Math.abs(r.bounceVx) < 0.08) r.bounceVx = 0;
+    r.x = clamp(r.x + clamp((r.tx - r.x) * 14 * DT, -latSpd * DT, latSpd * DT) + bounceStep, -XLIM, XLIM);
     maxF = Math.max(maxF, r.F); minF = Math.min(minF, r.F);
   }
   ensureRows(sim.t, maxF);
   maybeSpawnBoost(maxF);
   // Car collisions (bitmask per racer so hitting a car never removes it for others)
   for (const c of cars) {
+    if (c.joltT > 0) c.joltT = Math.max(0, c.joltT - DT);
     const cPos = carPos(c, sim.t);
     const relP = cPos - sim.F;
     const dxP = Math.abs(sim.hx - c.x);
     if (!(c.hitMask & 1) && Math.abs(relP) < c.L / 2 + HAM_HL && dxP < c.W / 2 + HAM_HW) {
       c.hitMask = (c.hitMask || 0) | 1;
+      c.joltT = 0.42; c.joltDir = sim.hx >= c.x ? -1 : 1;
       if (invulnT <= 0) {
         playerHitT = 1.15;
         invulnT = 0.85;
@@ -2687,13 +2782,36 @@ function stepRace() {
     }
     // Rival vs car
     for (const r of rivals) {
-      if (r.finishTime != null || (c.hitMask & r.bit)) continue;
+      if (r.finishTime != null || r.hitT > 0.25 || (c.hitMask & r.bit)) continue;
       if (Math.abs(cPos - r.F) < c.L / 2 + HAM_HL && Math.abs(r.x - c.x) < c.W / 2 + HAM_HW) {
         c.hitMask = (c.hitMask || 0) | r.bit;
-        r.hitT = 1.1;
-        r.v = Math.min(r.v, vCruise * 0.38);
+        const sideDir = r.x >= c.x ? 1 : -1;
+        // Contact cleanly at vehicle rear/side instead of clipping through center
+        if (r.F < cPos) r.F = Math.min(r.F, cPos - c.L / 2 - HAM_HL * 0.55);
+        r.x = clamp(r.x + sideDir * 0.22, -XLIM, XLIM);
+        r.bounceVx = sideDir * (9 + Math.random() * 4);
+        r.tx = clamp(c.x + sideDir * (c.W / 2 + HAM_HW + 0.95), -XLIM, XLIM);
+        r.lane = r.tx < -1.75 ? 0 : r.tx > 1.75 ? 2 : 1;
+        r.hitT = 1.5;
+        r.hitSpin = (Math.random() < 0.5 ? 1 : -1) * (1 + Math.random() * 0.4);
+        r.boostT = 0;
+        r.laneCd = 0.55;
+        r.v = Math.min(r.v, Math.max(c.v * 0.65, vCruise * 0.34));
+        r.hits = (r.hits || 0) + 1;
+        r.mistakeCar = null; r.mistakeMode = '';
+        r.dodgeGraceF = r.F + 420;
+        r.nextMistakeF = r.F + 600 + Math.random() * 550;
+        // Vehicle jolt/shake
+        c.joltT = 0.42; c.joltDir = -sideDir;
         const relR = r.F - sim.F;
-        if (relR > -12 && relR < 90) puff(V3(r.x, 0.65, -relR), 5, 1.4);
+        if (relR > -25 && relR < 140) {
+          puff(V3((r.x + c.x) * 0.5, 0.72, -Math.max(0.4, relR)), 7, 1.55);
+        }
+        if (Math.abs(relR) < 95) {
+          const vol = clamp(1 - Math.abs(relR) / 95, 0.1, 0.72);
+          sRivalCrash(vol, clamp((r.x - sim.hx) / 4, -1, 1));
+          if (Math.abs(relR) < 28) shake = Math.max(shake, vol * 0.25);
+        }
       }
     }
   }
@@ -2711,25 +2829,26 @@ function stepRace() {
       puff(V3((sim.hx + r.x) * 0.5, 0.45, -(r.F - sim.F) * 0.5), 4, 1.1);
     }
   }
-  // Boost pickups (player or any rival can grab)
+  // Boost pickups (reusable per racer via bitmask — never consumed for others)
   for (let i = boosts.length - 1; i >= 0; i--) {
     const b = boosts[i];
-    let taken = false;
-    if (Math.abs(b.F - sim.F) < HAM_HL + 1.0 && Math.abs(sim.hx - b.x) < HAM_HW + 1.1) {
+    if (!(b.takenMask & 1) && Math.abs(b.F - sim.F) < HAM_HL + 1.0 && Math.abs(sim.hx - b.x) < HAM_HW + 1.1) {
+      b.takenMask |= 1;
       playerBoostT = BOOST_DUR;
       sBoost(); vibrate(30);
       puff(V3(b.x, 0.7, -Math.max(0.4, b.F - sim.F)), 5, 1.2);
-      taken = true;
-    } else {
-      for (const r of rivals) {
-        if (Math.abs(b.F - r.F) < HAM_HL + 1.0 && Math.abs(r.x - b.x) < HAM_HW + 1.1) {
-          r.boostT = BOOST_DUR;
-          taken = true;
-          break;
-        }
+      setBoostDim(b, true);
+    }
+    for (const r of rivals) {
+      if (r.finishTime != null || (b.takenMask & r.bit)) continue;
+      if (Math.abs(b.F - r.F) < HAM_HL + 1.0 && Math.abs(r.x - b.x) < HAM_HW + 1.1) {
+        b.takenMask |= r.bit;
+        r.boostT = BOOST_DUR;
+        const relR = r.F - sim.F;
+        if (relR > -12 && relR < 90) puff(V3(b.x, 0.7, -Math.max(0.4, relR)), 4, 1.0);
       }
     }
-    if (taken || b.F - minF < -35) {
+    if (b.F - minF < -35 || (boosts.length > 24 && b.F - sim.F < -45)) {
       if (b.obj?.g) scene.remove(b.obj.g);
       boosts.splice(i, 1);
     }
@@ -2769,7 +2888,9 @@ function reset(keepRank) {
   raceElapsed = 0; cdTimer = 0; cdShown = 0; goFlashT = 0;
   playerBoostT = 0; playerHitT = 0; playerBumpT = 0; playerBumpCd = 0;
   playerFinishTime = null; playerFinishPos = 0; finishOrder = []; raceNewBest = false;
-  clearBoosts(); nextBoostDist = 420;
+  clearBoosts(); nextBoostDist = 140 + Math.random() * 60;
+  clearShareFallbackUrl();
+  if ($('shareNote')) $('shareNote').textContent = '';
   hideCountdown();
   playerBoostRing.visible = false;
   finishGroup.visible = false;
@@ -2963,8 +3084,18 @@ function render(alpha, dt = 0, realDt = dt) {
     if (rel > 700) { if (c.g) c.g.visible = false; continue; }
     if (!c.g) { c.g = buildCar(c.type, c.r); scene.add(c.g); }
     c.g.visible = true;
-    c.g.position.set(c.x, 0, -rel);
-    c.g.rotation.y = c.changing && c.targetX != null ? clamp((c.x - c.targetX) * 0.08, -0.18, 0.18) : 0;
+    let jx = 0, jz = 0, jRoll = 0, jPitch = 0, jYaw = 0;
+    if (c.joltT > 0) {
+      const jk = c.joltT / 0.42;
+      const osc = Math.sin(c.joltT * 52) * jk;
+      jx = osc * 0.22 * (c.joltDir || 1);
+      jz = Math.sin(c.joltT * 36) * jk * 0.22;
+      jRoll = osc * 0.08 * (c.joltDir || 1);
+      jPitch = jk * 0.04;
+      jYaw = osc * 0.05;
+    }
+    c.g.position.set(c.x + jx, 0, -rel + jz);
+    c.g.rotation.set(jPitch, (c.changing && c.targetX != null ? clamp((c.x - c.targetX) * 0.08, -0.18, 0.18) : 0) + jYaw, jRoll);
     carLod(c.g, rel);
   }
   // コイン
@@ -2986,10 +3117,12 @@ function render(alpha, dt = 0, realDt = dt) {
       const rel = b.F - F;
       b.obj.g.visible = rel < 340 && rel > -25;
       if (b.obj.g.visible) {
-        b.obj.g.position.set(b.x, 1.05 + Math.sin(T * 5.2 + b.phase) * 0.16, -rel);
-        b.obj.core.rotation.y = T * 3.2 + b.phase;
-        b.obj.bolt.rotation.y = -T * 2.4 + b.phase;
-        b.obj.ring.rotation.z = T * 2.2 + b.phase;
+        const sp = b.dimmed ? 0.55 : 1;
+        b.obj.g.scale.setScalar(b.dimmed ? 0.86 : 1);
+        b.obj.g.position.set(b.x, (b.dimmed ? 0.94 : 1.05) + Math.sin(T * 5.2 * sp + b.phase) * (b.dimmed ? 0.09 : 0.16), -rel);
+        b.obj.core.rotation.y = T * 3.2 * sp + b.phase;
+        b.obj.bolt.rotation.y = -T * 2.4 * sp + b.phase;
+        b.obj.ring.rotation.z = T * 2.2 * sp + b.phase;
       }
     }
     for (const r of rivals) {
@@ -2999,9 +3132,12 @@ function render(alpha, dt = 0, realDt = dt) {
       rm.root.visible = rel > -25 && rel < 380;
       if (!rm.root.visible) continue;
       const rLatV = (r.x - r.px) / DT;
-      rm.root.position.set(rX, 0, -rel);
-      const rHit = r.hitT > 0.35;
-      rm.root.rotation.set(0, Math.PI - clamp(rLatV * 0.008, -0.18, 0.18) + (rHit ? Math.sin(T * 28) * 0.28 : 0), rHit ? Math.sin(T * 22) * 0.18 : 0);
+      const rHit = r.hitT > 0.25;
+      const hitK = clamp(r.hitT / 1.5, 0, 1);
+      const hopY = r.hitT > 1.05 ? Math.sin(((1.5 - r.hitT) / 0.45) * Math.PI) * 0.48 : 0;
+      const spinY = r.hitT > 0.75 ? ((1.5 - r.hitT) / 0.75) * Math.PI * 2 * (r.hitSpin || 1) : 0;
+      rm.root.position.set(rX, hopY, -rel);
+      rm.root.rotation.set(rHit ? Math.sin(T * 20) * 0.14 * hitK : 0, Math.PI - clamp(rLatV * 0.008, -0.18, 0.18) + spinY + (rHit ? Math.sin(T * 28) * 0.32 * hitK : 0), rHit ? Math.sin(T * 22) * 0.26 * hitK : 0);
       const sp = sstep(V0, VMAX, r.v);
       const rf = state === 'countdown' ? 0 : (4.2 + 2.2 * sp) * (r.boostT > 0 ? 1.35 : r.hitT > 0 ? 0.5 : 1);
       r.gait += rf * Math.PI * 2 * dt;
@@ -3286,16 +3422,37 @@ function shareUrl(dist) {
   params.set('score', String(d));
   return `${URL_}?${params.toString()}`;
 }
-function updateShareLink() {
-  const a = $('share');
+function getShareMeta() {
   if (isRace()) {
     const posStr = tx('ord')(playerFinishPos || 1);
-    const tStr = fmtRaceTime(playerFinishTime || raceElapsed);
-    a.href = `https://x.com/intent/post?text=${encodeURIComponent(L[lang].racePost(posStr, tStr))}&url=${encodeURIComponent(URL_)}`;
-  } else {
-    const u = shareUrl(endDist);
-    a.href = `https://x.com/intent/post?text=${encodeURIComponent(L[lang].post(endDist))}&url=${encodeURIComponent(u)}`;
+    const distStr = `${RACE_DIST.toLocaleString()}m`;
+    const timeStr = fmtRaceTime(playerFinishTime || raceElapsed);
+    return {
+      race: true,
+      topLine: `${posStr} / ${distStr}`,
+      subLine: timeStr,
+      title: tx('title'),
+      text: L[lang].racePost(posStr, timeStr),
+      url: URL_,
+      gifName: 'street-racer-ham-race.gif',
+      pngName: 'street-racer-ham-race.png',
+    };
   }
+  return {
+    race: false,
+    topLine: `${endDist} m`,
+    subLine: '',
+    title: tx('title'),
+    text: L[lang].post(endDist),
+    url: shareUrl(endDist),
+    gifName: 'bakusou-hamster.gif',
+    pngName: 'bakusou-hamster.png',
+  };
+}
+function updateShareLink() {
+  const a = $('share');
+  const meta = getShareMeta();
+  a.href = `https://x.com/intent/post?text=${encodeURIComponent(meta.text)}&url=${encodeURIComponent(meta.url)}`;
   if (coarse) { a.removeAttribute('target'); a.removeAttribute('rel'); } else { a.target = '_blank'; a.rel = 'noopener'; }
 }
 
@@ -3380,20 +3537,25 @@ function restart() {
 $('again').onclick = restart;
 $('share').addEventListener('click', e => {
   if (shareCache?.busy) { e.preventDefault(); return; } // GIF ができるまでは押せない
-  const text = isRace()
-    ? `${L[lang].racePost(tx('ord')(playerFinishPos || 1), fmtRaceTime(playerFinishTime || raceElapsed))}\n${URL_}`
-    : `${L[lang].post(endDist)}\n${shareUrl(endDist)}`;
-  if (coarse && navigator.share) {
+  const meta = getShareMeta();
+  const text = `${meta.text}\n${meta.url}`;
+  const file = shareFile();
+  if (coarse && file && navigator.share && navigator.canShare?.({ files: [file] })) {
     e.preventDefault();
-    const file = shareFile();
-    navigator.share(file && navigator.canShare?.({ files: [file] }) ? { files: [file], text } : { text }).catch(() => {});
+    navigator.share({ files: [file], text }).catch(() => {});
     return;
   }
-  const file = shareFile();
-  if (file) { const u = URL.createObjectURL(file), d = document.createElement('a'); d.href = u; d.download = file.name; d.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  if (file) {
+    const u = URL.createObjectURL(file), d = document.createElement('a');
+    d.href = u; d.download = file.name; d.click();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+  }
 });
 // Result画像: 屋根の上で目を回すハムスターが入るように、正方形に切り抜く
-let snap = null, shareCache = null;
+let snap = null, shareCache = null, shareFallbackUrl = '';
+function clearShareFallbackUrl() {
+  if (shareFallbackUrl) { URL.revokeObjectURL(shareFallbackUrl); shareFallbackUrl = ''; }
+}
 function takeSnap() {
   renderer.render(scene, camera);
   const side = Math.min(cv.width, cv.height);
@@ -3403,18 +3565,24 @@ function takeSnap() {
   snap = document.createElement('canvas'); snap.width = snap.height = 1080;
   snap.getContext('2d').drawImage(cv, sx, sy, side, side, 0, 0, 1080, 1080);
   shareCache = null;
+  clearShareFallbackUrl();
 }
 function resultImage() {
   if (!snap) return null;
+  const meta = getShareMeta();
   const c = document.createElement('canvas'); c.width = c.height = 1080;
   const g = c.getContext('2d');
   g.drawImage(snap, 0, 0);
-  const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, 'rgba(20,30,55,.5)'); gr.addColorStop(0.3, 'rgba(20,30,55,0)'); gr.addColorStop(0.82, 'rgba(20,30,55,0)'); gr.addColorStop(1, 'rgba(20,30,55,.5)');
+  const gr = g.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, 'rgba(20,30,55,.5)'); gr.addColorStop(0.32, 'rgba(20,30,55,0)'); gr.addColorStop(0.82, 'rgba(20,30,55,0)'); gr.addColorStop(1, 'rgba(20,30,55,.5)');
   g.fillStyle = gr; g.fillRect(0, 0, 1080, 1080);
   const txt = (s, y, px, max) => outlined(g, s, 540, y, px, max);
-  const label = isRace() ? `${tx('ord')(playerFinishPos || 1)} · ${fmtRaceTime(playerFinishTime || raceElapsed)}` : `${endDist} m`;
-  txt(label, 230, isRace() ? 120 : 190, 960);
-  txt(tx('title'), 1035, 56, 900);
+  if (meta.race) {
+    txt(meta.topLine, 185, 118, 960);
+    txt(meta.subLine, 295, 78, 900);
+  } else {
+    txt(meta.topLine, 230, 190, 960);
+  }
+  txt(meta.title, 1035, 56, 900);
   return c;
 }
 // 白い字に紺のふち（Resultの画像と GIF で共通）
@@ -3424,39 +3592,62 @@ function outlined(g, s, x, y, px, max) {
   g.font = Fnt(px); const w = g.measureText(s).width; if (w > max) { px *= max / w; g.font = Fnt(px); }
   g.lineWidth = px * 0.18; g.strokeStyle = '#24324f'; g.strokeText(s, x, y); g.fillStyle = '#fff'; g.fillText(s, x, y);
 }
-// 投稿用 GIF: 走っている間のワイプ（最後の 4.5 秒）に、Resultの距離とタイトルをのせる
+// 投稿用 GIF: 走っている間のワイプ（最後の 4.5 秒）に、Resultの距離・順位とタイトルをのせる
 async function makeGif(job) {
   const frames = gifFrames.slice(), n = frames.length;
-  if (n < 5) return null;
-  const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
+  if (n < 5) { job.gifError = 'short'; return null; }
+  let mod;
+  try {
+    mod = await import('./gifenc.esm.js');
+  } catch {
+    job.gifError = 'cdn';
+    return null;
+  }
+  const { GIFEncoder, quantize, applyPalette } = mod || {};
+  if (typeof GIFEncoder !== 'function' || typeof quantize !== 'function' || typeof applyPalette !== 'function') {
+    job.gifError = 'cdn';
+    return null;
+  }
+  const meta = getShareMeta();
   await document.fonts.ready;
   const c = document.createElement('canvas'); c.width = GIF_W; c.height = GIF_H;
   const g = c.getContext('2d', { willReadFrequently: true }), enc = GIFEncoder();
-  const gr = g.createLinearGradient(0, 0, 0, GIF_H); gr.addColorStop(0, 'rgba(20,30,55,.55)'); gr.addColorStop(0.3, 'rgba(20,30,55,0)'); gr.addColorStop(0.78, 'rgba(20,30,55,0)'); gr.addColorStop(1, 'rgba(20,30,55,.55)');
-  const label = isRace() ? `${tx('ord')(playerFinishPos || 1)} · ${fmtRaceTime(playerFinishTime || raceElapsed)}` : `${endDist} m`;
+  const gr = g.createLinearGradient(0, 0, 0, GIF_H); gr.addColorStop(0, 'rgba(20,30,55,.55)'); gr.addColorStop(0.35, 'rgba(20,30,55,0)'); gr.addColorStop(0.78, 'rgba(20,30,55,0)'); gr.addColorStop(1, 'rgba(20,30,55,.55)');
   for (let i = 0; i < n; i++) {
     if (shareCache !== job) return null;
     g.drawImage(frames[i], 0, 0);
     g.fillStyle = gr; g.fillRect(0, 0, GIF_W, GIF_H);
-    outlined(g, label, GIF_W / 2, 66, isRace() ? 44 : 58, GIF_W - 40);
-    outlined(g, tx('title'), GIF_W / 2, GIF_H - 16, 26, GIF_W - 40);
+    if (meta.race) {
+      outlined(g, meta.topLine, GIF_W / 2, 54, 42, GIF_W - 36);
+      outlined(g, meta.subLine, GIF_W / 2, 92, 28, GIF_W - 40);
+    } else {
+      outlined(g, meta.topLine, GIF_W / 2, 66, 58, GIF_W - 40);
+    }
+    outlined(g, meta.title, GIF_W / 2, GIF_H - 16, 26, GIF_W - 40);
     const d = g.getImageData(0, 0, GIF_W, GIF_H).data, pal = quantize(d, 256);
     enc.writeFrame(applyPalette(d, pal), GIF_W, GIF_H, { palette: pal, delay: i === n - 1 ? 1500 : GIF_DT * 1000 }); // 最後の絵は少し止める
     job.p = (i + 1) / n; shareLabel();
     await new Promise(r => setTimeout(r, 0));
   }
   enc.finish();
-  return new File([enc.bytes()], 'bakusou-hamster.gif', { type: 'image/gif' });
+  return new File([enc.bytes()], meta.gifName, { type: 'image/gif' });
 }
 function shareKey() { return isRace() ? `${lang}:race:${playerFinishPos}:${Math.round((playerFinishTime || 0) * 100)}` : lang + endDist; }
 function prepareShare() {
   const key = shareKey();
-  if (shareCache?.key === key) return;
-  const job = shareCache = { key, file: null, p: 0, busy: true };
+  if (shareCache?.key === key) { shareLabel(); return; }
+  clearShareFallbackUrl();
+  const job = shareCache = { key, file: null, p: 0, busy: true, fallback: false, gifError: '' };
   shareLabel();
-  makeGif(job).catch(() => null).then(async f => {
+  makeGif(job).catch(() => { job.gifError = job.gifError || 'cdn'; return null; }).then(async f => {
+    const meta = getShareMeta();
     // GIF が作れない時（読み込めない・短すぎる）は、これまでのResult画像（PNG）にする
-    if (!f && snap && shareCache === job) { await document.fonts.ready; f = await new Promise(r => resultImage().toBlob(b => r(b && new File([b], 'bakusou-hamster.png', { type: 'image/png' })), 'image/png')); }
+    if (!f && snap && shareCache === job) {
+      await document.fonts.ready;
+      const img = resultImage();
+      f = img ? await new Promise(r => img.toBlob(b => r(b && new File([b], meta.pngName, { type: 'image/png' })), 'image/png')) : null;
+      if (f) job.fallback = true;
+    }
     if (shareCache !== job) return;
     job.file = f; job.busy = false; shareLabel();
   });
@@ -3465,9 +3656,29 @@ const shareFile = () => shareCache?.key === shareKey() ? shareCache.file : null;
 // 投稿ボタンの文字（GIF を作っている間は進み具合）
 function shareLabel() {
   const a = $('share'), j = shareCache, busy = !!j?.busy;
-  a.classList.toggle('busy', busy); a.setAttribute('aria-disabled', busy);
+  a.classList.toggle('busy', busy); a.setAttribute('aria-disabled', busy ? 'true' : 'false');
+  if (busy) a.setAttribute('tabindex', '-1'); else a.removeAttribute('tabindex');
   a.textContent = busy ? `${tx('making')} ${Math.round(j.p * 100)}%` : tx('share');
   a.style.setProperty('--p', busy ? `${Math.round(j.p * 100)}%` : '0%');
+  const note = $('shareNote');
+  if (!note) return;
+  if (!busy && j && j.key === shareKey() && (j.fallback || j.gifError === 'cdn')) {
+    note.textContent = '';
+    const span = document.createElement('span');
+    span.textContent = tx('gifFallback');
+    note.append(span);
+    if (j.file) {
+      clearShareFallbackUrl();
+      shareFallbackUrl = URL.createObjectURL(j.file);
+      const dl = document.createElement('a');
+      dl.href = shareFallbackUrl;
+      dl.download = j.file.name;
+      dl.textContent = tx('gifDl');
+      note.append(dl);
+    }
+  } else {
+    note.textContent = '';
+  }
 }
 
 // ===== Ranking（距離方式。サーバーは ../../.claude/ranking.gs） =====
@@ -4059,6 +4270,7 @@ const warm = [
 // 確認用（手元の ?dbg のときだけ。上の DBG を参照）
 if (DBG) window.__bh = {
   get state() { return state; }, get mode() { return gameMode; }, setMode, get rivals() { return rivals; }, get boosts() { return boosts; }, get raceElapsed() { return raceElapsed; },
+  get gifFrames() { return gifFrames; }, get shareCache() { return shareCache; }, getShareMeta,
   get crashCar() { return crashCar; }, sim, get cars() { return cars; }, D, vAt, scene, camera, road, ground, THREE,
   start() { firstInput(); }, reset() { reset(true); },
   crashNow() { if (state === 'ready') firstInput(); const c = cars.filter(c => carPos(c, sim.t) - sim.F > 0).sort((a, b) => carPos(a, sim.t) - carPos(b, sim.t))[0]; sim.hx = sim.phx = sim.tx = c.x; },
