@@ -116,6 +116,19 @@
     #raceStandings .rsNm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #raceStandings .rsTm { font-size: 13px; color: #4a5f80; }
     #raceStandings li.me .rsTm { color: #24324f; }
+    #scorecardPreviewWrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; margin-top: 2px; }
+    #scorecardPreviewWrap[hidden] { display: none; }
+    #scorecardPreview { width: 100%; max-width: 268px; aspect-ratio: 16 / 9; height: auto; display: block; border-radius: 10px; border: 2px solid rgba(36,50,79,.14); box-shadow: 0 3px 10px rgba(36,50,79,.18); background: #d6eaf5; object-fit: cover; }
+    #scorecardStatus { margin: 0; font: 700 11px 'M PLUS Rounded 1c', system-ui, sans-serif; color: #5c6f8c; text-align: center; }
+    #scorecardStatus:empty { display: none; }
+    #raceShareRow { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+    #raceShareRow[hidden] { display: none; }
+    .btn.share-x { background: #14171a; color: #fff; box-shadow: 0 3px 0 #000, 0 5px 12px rgba(20,23,26,.22); }
+    .btn.share-x:active { box-shadow: 0 1px 0 #000; transform: translateY(2px); }
+    .btn.share-wa { background: #15803d; color: #fff; box-shadow: 0 3px 0 #116530, 0 5px 12px rgba(21,128,61,.24); }
+    .btn.share-wa:active { box-shadow: 0 1px 0 #116530; transform: translateY(2px); }
+    .btn.share-x.busy, .btn.share-wa.busy { opacity: .72; cursor: wait; }
+    .btn svg.sIco { width: 16px; height: 16px; flex: none; display: block; }
     #rDist[hidden], #rkBox[hidden], #toModeBtn[hidden] { display: none; }
     #chalBanner { max-width: 100%; padding: 6px 14px; border-radius: 999px; background: linear-gradient(135deg, #ffe066, #ffa94d); color: #24324f; font: 800 14px 'M PLUS Rounded 1c', system-ui, sans-serif; text-align: center; box-shadow: 0 4px 14px rgba(36,50,79,.24); border: 2px solid rgba(255,255,255,.9); overflow-wrap: break-word; }
     #chalBanner[hidden] { display: none; }
@@ -189,7 +202,7 @@
     /* Result */
     #result { position: fixed; z-index: 4; left: 0; right: 0; bottom: calc(var(--bot) + 6px); display: flex; justify-content: center; padding: 0 10px; pointer-events: none; }
     #result[hidden] { display: none; }
-    .rcard { pointer-events: auto; width: min(100%, 400px); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 14px 14px; border-radius: 22px; background: rgba(255,253,246,.92); box-shadow: 0 8px 26px rgba(36,50,79,.3); animation: cardIn .35s ease-out; }
+    .rcard { pointer-events: auto; width: min(100%, 400px); max-height: calc(100dvh - var(--bot) - 62px); overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 14px 14px; border-radius: 22px; background: rgba(255,253,246,.92); box-shadow: 0 8px 26px rgba(36,50,79,.3); animation: cardIn .35s ease-out; }
     @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } }
     .big { margin: 0; font-weight: 800; font-size: clamp(46px, 9vmin, 84px); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
     .big small { font-size: .45em; margin-left: .12em; }
@@ -227,6 +240,7 @@
     }
     @media (max-height: 520px) and (min-aspect-ratio: 4/3) {
       .rcard { gap: 6px; padding: 10px 12px 12px; }
+      #scorecardPreview { max-width: 210px; }
       .big { font-size: 44px; }
       .btn { font-size: 17px; padding: 8px 18px; }
       .row { margin-top: 4px; }
@@ -357,6 +371,10 @@
           <p id="raceResTime">0:00.00</p>
           <p id="raceResBest"></p>
           <ol id="raceStandings"></ol>
+          <div id="scorecardPreviewWrap" hidden>
+            <img id="scorecardPreview" alt="Ham Race scorecard preview" width="1200" height="675">
+            <p id="scorecardStatus" aria-live="polite"></p>
+          </div>
         </div>
         <div id="rkBox">
           <div id="rkRow">
@@ -364,6 +382,10 @@
             <button id="rankBtn" class="btn sm x" aria-label="ranking"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#24324f" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#ffd43b"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg><span id="rankBtnT"></span></button>
           </div>
           <p id="rkMsg"></p>
+        </div>
+        <div id="raceShareRow" hidden>
+          <button id="shareScoreX" class="btn sm share-x" type="button"><svg class="sIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21l-6.56 7.498L22.154 22h-6.06l-4.745-6.208L5.916 22H3.16l7.018-8.02L2.846 2h6.214l4.29 5.672L18.244 2Zm-1.06 18.2h1.682L7.76 3.705H5.955L17.184 20.2Z"/></svg><span id="shareScoreXT">Share on X</span></button>
+          <button id="shareScoreWa" class="btn sm share-wa" type="button"><svg class="sIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.65a11.9 11.9 0 0 0 5.76 1.47h.01c6.57 0 11.93-5.36 11.93-11.94 0-3.19-1.24-6.18-3.46-8.4ZM12.05 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.86 9.86 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.86-9.9 9.86Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.87 1.21 3.07.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg><span id="shareScoreWaT">Share on WhatsApp</span></button>
         </div>
         <div class="row">
           <a id="share" class="btn x" href="https://x.com/intent/post">XPost</a>
@@ -414,7 +436,15 @@ const L = {
         raceFinished: (n, o) => `🏁 ${n} が ${o} ゴール！`, raceYou: 'あなた',
         raceBest: t => `ベストタイム: ${t}`, raceNewBest: t => `🏆 自己ベスト更新！ ${t}`, raceNoBest: '初回クリア！',
         backMode: 'モード選択へ', ord: p => p + '位', raceStill: m => `${m.toLocaleString()}m`,
-        racePost: (p, t) => `「走り屋ハム」Ham Race 10km で ${p}（${t}）！\n${TAG}`,
+        racePost: (p, t) => `「走り屋ハム」Ham Race（10,000m）で${p}（${t}）！`,
+        shareGif: 'GIFをシェア', shareScoreX: 'Xでシェア', shareScoreWa: 'WhatsApp',
+        scoreGenerating: '画像を作成中…', scoreReady: 'シェア用スコアカード',
+        scoreDlNoteX: 'スコアカード画像を保存しました — Xの投稿に添付してください',
+        scoreDlNoteWa: 'スコアカード画像を保存しました — WhatsAppに添付してください',
+        scoreErr: 'スコアカード画像を作成できませんでした', scoreDl: 'PNGを保存',
+        scoreOpenX: 'Xを開く', scoreOpenWa: 'WhatsAppを開く',
+        scoreStandings: '順位', scoreBestTag: 'ベストタイム', scoreNewBestTag: '自己ベスト更新!', scoreFirstTag: '初回クリア!',
+        scorePreviewAlt: 'Ham Race スコアカードのプレビュー',
         gifFallback: 'GIFを作成できませんでした（画像で保存できます）', gifDl: '画像を保存',
         post: d => `「走り屋ハム」で高速道路を${d}m爆走した\n${TAG}` },
   ko: { title: '스트리트 레이서 햄', back: '← 홈으로', set: '설정', sound: '소리', bgm: 'BGM (트랜스)', langL: '언어', howT: '놀이 방법',
@@ -431,7 +461,15 @@ const L = {
         raceFinished: (n, o) => `🏁 ${n} ${o} 완주!`, raceYou: '나',
         raceBest: t => `최고 기록: ${t}`, raceNewBest: t => `🏆 최고 기록 갱신! ${t}`, raceNoBest: '첫 완주!',
         backMode: '모드 선택', ord: p => p + '위', raceStill: m => `${m.toLocaleString()}m`,
-        racePost: (p, t) => `「스트리트 레이서 햄」Ham Race 10km ${p} (${t})!\n${TAG}`,
+        racePost: (p, t) => `「스트리트 레이서 햄」Ham Race(10,000m)에서 ${p} (${t})!`,
+        shareGif: 'GIF 공유', shareScoreX: 'X로 공유', shareScoreWa: 'WhatsApp',
+        scoreGenerating: '이미지 생성 중…', scoreReady: '공유용 스코어카드',
+        scoreDlNoteX: '스코어카드 이미지를 저장했어요 — X 게시물에 첨부해 주세요',
+        scoreDlNoteWa: '스코어카드 이미지를 저장했어요 — WhatsApp에 첨부해 주세요',
+        scoreErr: '스코어카드 이미지를 만들 수 없었어요', scoreDl: 'PNG 저장',
+        scoreOpenX: 'X 열기', scoreOpenWa: 'WhatsApp 열기',
+        scoreStandings: '순위', scoreBestTag: '최고 기록', scoreNewBestTag: '최고 기록 갱신!', scoreFirstTag: '첫 완주!',
+        scorePreviewAlt: 'Ham Race 스코어카드 미리보기',
         gifFallback: 'GIF를 만들 수 없어 이미지로 저장할 수 있습니다', gifDl: '이미지 저장',
         post: d => `「스트리트 레이서 햄」에서 고속도로를 ${d}m 폭주했다\n${TAG}` },
   en: { title: 'Street Racer Ham', back: '← Home', set: 'Settings', sound: 'Sound', bgm: 'Music (Trance)', langL: 'Language', howT: 'How to play',
@@ -448,7 +486,15 @@ const L = {
         raceFinished: (n, o) => `🏁 ${n} finished ${o}!`, raceYou: 'You',
         raceBest: t => `Best time: ${t}`, raceNewBest: t => `🏆 New Best Time! ${t}`, raceNoBest: 'First finish!',
         backMode: 'Mode select', ord: p => p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : p + 'th', raceStill: m => `${m.toLocaleString()}m`,
-        racePost: (p, t) => `I finished ${p} (${t}) in Street Racer Ham's 10km Ham Race!\n${TAG}`,
+        racePost: (p, t) => `I finished ${p} in Ham Race (10,000m) in ${t} on Street Racer Ham!`,
+        shareGif: 'Share GIF', shareScoreX: 'Share on X', shareScoreWa: 'Share on WhatsApp',
+        scoreGenerating: 'Generating…', scoreReady: 'Shareable scorecard',
+        scoreDlNoteX: 'Scorecard image downloaded — attach it to your post on X!',
+        scoreDlNoteWa: 'Scorecard image downloaded — attach it to your message on WhatsApp!',
+        scoreErr: 'Could not generate scorecard image', scoreDl: 'Download PNG',
+        scoreOpenX: 'Open X', scoreOpenWa: 'Open WhatsApp',
+        scoreStandings: 'STANDINGS', scoreBestTag: 'BEST TIME', scoreNewBestTag: 'NEW BEST TIME!', scoreFirstTag: 'FIRST FINISH!',
+        scorePreviewAlt: 'Ham Race scorecard preview',
         gifFallback: 'GIF unavailable — download result image instead', gifDl: 'Download image',
         post: d => `My hamster blasted ${d}m down the highway in Street Racer Ham\n${TAG}` },
   th: { title: 'แฮมนักซิ่ง', back: '← กลับหน้าแรก', set: 'ตั้งค่า', sound: 'เสียง', bgm: 'เพลง (ทรานซ์)', langL: 'ภาษา', howT: 'วิธีเล่น',
@@ -465,7 +511,15 @@ const L = {
         raceFinished: (n, o) => `🏁 ${n} เข้าเส้นชัยที่ ${o}!`, raceYou: 'คุณ',
         raceBest: t => `เวลาดีที่สุด: ${t}`, raceNewBest: t => `🏆 สถิติใหม่! ${t}`, raceNoBest: 'เข้าเส้นชัยครั้งแรก!',
         backMode: 'เลือกโหมด', ord: p => 'ที่ ' + p, raceStill: m => `${m.toLocaleString()}m`,
-        racePost: (p, t) => `เข้าเส้นชัย ${p} (${t}) ใน Ham Race 10km เกมแฮมนักซิ่ง!\n${TAG}`,
+        racePost: (p, t) => `เข้าเส้นชัย${p} ใน Ham Race (10,000m) ด้วยเวลา ${t} บนแฮมนักซิ่ง!`,
+        shareGif: 'แชร์ GIF', shareScoreX: 'แชร์บน X', shareScoreWa: 'WhatsApp',
+        scoreGenerating: 'กำลังสร้าง…', scoreReady: 'การ์ดคะแนนพร้อมแชร์',
+        scoreDlNoteX: 'ดาวน์โหลดรูปการ์ดแล้ว — แนบกับโพสต์บน X ได้เลย!',
+        scoreDlNoteWa: 'ดาวน์โหลดรูปการ์ดแล้ว — แนบในข้อความ WhatsApp ได้เลย!',
+        scoreErr: 'ไม่สามารถสร้างรูปการ์ดได้', scoreDl: 'ดาวน์โหลด PNG',
+        scoreOpenX: 'เปิด X', scoreOpenWa: 'เปิด WhatsApp',
+        scoreStandings: 'อันดับ', scoreBestTag: 'เวลาดีที่สุด', scoreNewBestTag: 'สถิติใหม่!', scoreFirstTag: 'เข้าเส้นชัยครั้งแรก!',
+        scorePreviewAlt: 'ตัวอย่างการ์ดคะแนน Ham Race',
         gifFallback: 'สร้าง GIF ไม่ได้ — ดาวน์โหลดรูปภาพผลลัพธ์แทน', gifDl: 'ดาวน์โหลดรูปภาพ',
         post: d => `ซิ่งไปบนทางด่วนได้ ${d}m ใน "แฮมนักซิ่ง"\n${TAG}` },
 };
@@ -2189,7 +2243,7 @@ const isRace = () => gameMode === 'race';
 let hamBestTime = (() => { const v = Number(store.get('hamBestTime', 0)); return Number.isFinite(v) && v > 0 ? v : null; })();
 let raceElapsed = 0, cdTimer = 0, cdShown = 0, goFlashT = 0;
 let playerBoostT = 0, playerHitT = 0, playerBumpT = 0, playerBumpCd = 0;
-let playerFinishTime = null, playerFinishPos = 0, finishOrder = [], raceNewBest = false;
+let playerFinishTime = null, playerFinishPos = 0, finishOrder = [], raceNewBest = false, raceFinishStandings = null;
 let boosts = [], nextBoostDist = 150;
 const rivalEyeBallGeo = new THREE.SphereGeometry(0.035, 16, 12);
 const rivalHlGeo = new THREE.SphereGeometry(0.007, 8, 6);
@@ -2693,6 +2747,7 @@ function raceFinish() {
   const win = playerFinishPos === 1;
   sRaceFinish(win);
   if (win) spawnConfetti(true);
+  raceFinishStandings = raceStandingsLive().map(x => ({ ...x }));
   snap = null; shareCache = null;
   takeSnap();
   $('dim').classList.add('on');
@@ -2887,10 +2942,13 @@ function reset(keepRank) {
   shake = 0; slowMoT = 0; timeScale = 1; invulnT = 0;
   raceElapsed = 0; cdTimer = 0; cdShown = 0; goFlashT = 0;
   playerBoostT = 0; playerHitT = 0; playerBumpT = 0; playerBumpCd = 0;
-  playerFinishTime = null; playerFinishPos = 0; finishOrder = []; raceNewBest = false;
+  playerFinishTime = null; playerFinishPos = 0; finishOrder = []; raceNewBest = false; raceFinishStandings = null;
   clearBoosts(); nextBoostDist = 140 + Math.random() * 60;
   clearShareFallbackUrl();
+  clearScorecardCache();
+  shareNoteOwner = '';
   if ($('shareNote')) $('shareNote').textContent = '';
+  if ($('raceShareRow')) $('raceShareRow').hidden = true;
   hideCountdown();
   playerBoostRing.visible = false;
   finishGroup.visible = false;
@@ -3422,20 +3480,34 @@ function shareUrl(dist) {
   params.set('score', String(d));
   return `${URL_}?${params.toString()}`;
 }
+function getShareUrls(meta) {
+  const fullText = `${meta.text} ${meta.url}`;
+  return {
+    fullText,
+    xUrl: `https://x.com/intent/post?text=${encodeURIComponent(meta.text)}&url=${encodeURIComponent(meta.url)}`,
+    waUrl: `https://wa.me/?text=${encodeURIComponent(fullText)}`,
+  };
+}
 function getShareMeta() {
   if (isRace()) {
     const posStr = tx('ord')(playerFinishPos || 1);
     const distStr = `${RACE_DIST.toLocaleString()}m`;
     const timeStr = fmtRaceTime(playerFinishTime || raceElapsed);
+    const text = L[lang].racePost(posStr, timeStr);
+    const urls = getShareUrls({ text, url: URL_ });
     return {
       race: true,
       topLine: `${posStr} / ${distStr}`,
       subLine: timeStr,
-      title: tx('title'),
-      text: L[lang].racePost(posStr, timeStr),
+      title: 'Street Racer Ham',
+      localTitle: tx('title'),
+      text,
       url: URL_,
+      fullText: urls.fullText,
+      xUrl: urls.xUrl,
+      waUrl: urls.waUrl,
       gifName: 'street-racer-ham-race.gif',
-      pngName: 'street-racer-ham-race.png',
+      pngName: 'street-racer-ham-scorecard.png',
     };
   }
   return {
@@ -3467,6 +3539,7 @@ function showResult() {
     $('rDist').hidden = true;
     $('rkBox').hidden = true;
     $('raceRes').hidden = false;
+    $('raceShareRow').hidden = false;
     $('toModeBtn').hidden = false;
     const medal = playerFinishPos === 1 ? '🥇' : playerFinishPos === 2 ? '🥈' : playerFinishPos === 3 ? '🥉' : '🏁';
     $('raceResPos').textContent = `${medal} ${tx('ord')(playerFinishPos || 1)}`;
@@ -3483,7 +3556,7 @@ function showResult() {
       bestEl.className = '';
     }
     const ol = $('raceStandings'); ol.textContent = '';
-    const st = raceStandingsLive();
+    const st = (raceFinishStandings || raceStandingsLive()).map(entry => entry.isMe && !claimedName ? { ...entry, name: tx('raceYou') } : entry);
     st.forEach((entry, i) => {
       const li = document.createElement('li');
       if (entry.isMe) li.className = 'me';
@@ -3497,13 +3570,17 @@ function showResult() {
     });
     updateShareLink();
     $('result').hidden = false;
+    updateScorecardButtons();
+    prepareScorecard();
     prepareShare();
     aimResult();
     return;
   }
   $('rDist').hidden = false;
   $('raceRes').hidden = true;
+  $('raceShareRow').hidden = true;
   $('toModeBtn').hidden = true;
+  clearScorecardCache();
   $('rDist').innerHTML = `${endDist}<small>m</small>`;
   updateShareLink();
   $('result').hidden = false;
@@ -3551,6 +3628,667 @@ $('share').addEventListener('click', e => {
     setTimeout(() => URL.revokeObjectURL(u), 60000);
   }
 });
+// ===== Ham Race Scorecard PNG Generator & Share =====
+const SCORECARD_W = 1200, SCORECARD_H = 675;
+let scorecardCache = null, shareNoteOwner = '';
+function clearScorecardCache() {
+  if (scorecardCache?.blobUrl) {
+    try { URL.revokeObjectURL(scorecardCache.blobUrl); } catch {}
+  }
+  scorecardCache = null;
+  const wrap = $('scorecardPreviewWrap'), img = $('scorecardPreview'), st = $('scorecardStatus');
+  if (img) img.removeAttribute('src');
+  if (wrap) wrap.hidden = true;
+  if (st) st.textContent = '';
+}
+function getScorecardData(overrides) {
+  const src = overrides || {};
+  const pos = Number(src.pos ?? playerFinishPos) || 1;
+  const dist = Number(src.dist ?? RACE_DIST) || 10000;
+  const timeSec = Number(src.timeSec ?? playerFinishTime ?? raceElapsed) || 0;
+  const bestSec = src.bestSec !== undefined ? src.bestSec : hamBestTime;
+  const isNewBest = src.isNewBest !== undefined ? !!src.isNewBest : !!raceNewBest;
+  const rawStandings = Array.isArray(src.standings)
+    ? src.standings
+    : (raceFinishStandings || raceStandingsLive()).map(entry => entry.isMe && !claimedName ? { ...entry, name: tx('raceYou') } : entry);
+  const leaderTime = rawStandings[0]?.finishTime != null ? rawStandings[0].finishTime : null;
+  const standings = rawStandings.slice(0, 4).map((entry, i) => {
+    const fin = entry.finishTime != null && Number.isFinite(entry.finishTime) ? entry.finishTime : null;
+    const fDist = Math.max(0, Math.floor(Number(entry.F) || 0));
+    const timeStr = fin != null ? fmtRaceTime(fin) : tx('raceStill')(fDist);
+    let gapStr = '';
+    if (i > 0 && fin != null && leaderTime != null) {
+      gapStr = `+${Math.max(0, fin - leaderTime).toFixed(2)}s`;
+    } else if (fin == null) {
+      gapStr = `-${Math.max(0, dist - fDist).toLocaleString()}m`;
+    }
+    return {
+      pos: i + 1,
+      posStr: tx('ord')(i + 1),
+      name: String(entry.name || (entry.isMe ? tx('raceYou') : `Ham ${i + 1}`)),
+      color: entry.color || '#ff8c42',
+      isMe: !!entry.isMe,
+      finishTime: fin,
+      F: fDist,
+      timeStr,
+      gapStr,
+    };
+  });
+  const bestStr = bestSec != null && Number.isFinite(bestSec) ? fmtRaceTime(bestSec) : '';
+  const bestLabel = isNewBest && bestStr
+    ? `${tx('scoreNewBestTag')} · ${bestStr}`
+    : bestStr
+      ? `${tx('scoreBestTag')}: ${bestStr}`
+      : tx('scoreFirstTag');
+  const localTitle = tx('title');
+  return {
+    mode: 'race',
+    width: SCORECARD_W,
+    height: SCORECARD_H,
+    pos,
+    posStr: tx('ord')(pos),
+    dist,
+    distStr: `${dist.toLocaleString()}m`,
+    timeSec,
+    timeStr: fmtRaceTime(timeSec),
+    bestSec,
+    bestStr,
+    isNewBest,
+    bestLabel,
+    standings,
+    standingsLabel: tx('scoreStandings'),
+    title: 'Street Racer Ham',
+    localTitle: localTitle !== 'Street Racer Ham' ? localTitle : '',
+    urlText: 'platform.manig.dev/street-racer-ham',
+    shareUrl: URL_,
+    fileName: 'street-racer-ham-scorecard.png',
+  };
+}
+function scRoundRect(g, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + rr, y);
+  g.arcTo(x + w, y, x + w, y + h, rr);
+  g.arcTo(x + w, y + h, x, y + h, rr);
+  g.arcTo(x, y + h, x, y, rr);
+  g.arcTo(x, y, x + w, y, rr);
+  g.closePath();
+}
+function scFitText(g, text, maxW, basePx, minPx, weight = 800, family = '"M PLUS Rounded 1c", system-ui, -apple-system, sans-serif') {
+  let px = basePx;
+  g.font = `${weight} ${px}px ${family}`;
+  while (px > minPx && g.measureText(text).width > maxW) {
+    px = Math.max(minPx, px - 2);
+    g.font = `${weight} ${px}px ${family}`;
+  }
+  let out = String(text);
+  if (g.measureText(out).width > maxW) {
+    while (out.length > 1 && g.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+    out += '…';
+  }
+  return out;
+}
+function scDrawHamIcon(g, cx, cy, r) {
+  g.save();
+  g.translate(cx, cy);
+  // Ears
+  for (const sx of [-1, 1]) {
+    g.fillStyle = '#d8955a';
+    g.strokeStyle = '#24324f';
+    g.lineWidth = r * 0.1;
+    g.beginPath(); g.arc(sx * r * 0.62, -r * 0.62, r * 0.34, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#eea2a0';
+    g.beginPath(); g.arc(sx * r * 0.62, -r * 0.62, r * 0.18, 0, Math.PI * 2); g.fill();
+  }
+  // Head
+  g.fillStyle = '#d8955a';
+  g.beginPath(); g.ellipse(0, r * 0.04, r * 0.94, r * 0.84, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  // Cream cheeks & muzzle
+  g.fillStyle = '#fff5e6';
+  g.beginPath(); g.ellipse(0, r * 0.24, r * 0.72, r * 0.54, 0, 0, Math.PI * 2); g.fill();
+  // Racing goggles / headband
+  g.fillStyle = '#ff6b00';
+  scRoundRect(g, -r * 0.8, -r * 0.44, r * 1.6, r * 0.28, r * 0.14); g.fill(); g.stroke();
+  // Rosy cheeks
+  g.fillStyle = 'rgba(244, 114, 128, 0.55)';
+  g.beginPath(); g.ellipse(-r * 0.44, r * 0.22, r * 0.16, r * 0.1, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(r * 0.44, r * 0.22, r * 0.16, r * 0.1, 0, 0, Math.PI * 2); g.fill();
+  // Eyes
+  g.fillStyle = '#24324f';
+  for (const sx of [-1, 1]) {
+    g.beginPath(); g.arc(sx * r * 0.3, r * 0.02, r * 0.11, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(sx * r * 0.3 - r * 0.035, -r * 0.02, r * 0.038, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#24324f';
+  }
+  // Nose & smile
+  g.fillStyle = '#d96888';
+  g.beginPath(); g.ellipse(0, r * 0.18, r * 0.1, r * 0.07, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#24324f';
+  g.lineWidth = Math.max(1.5, r * 0.07);
+  g.lineCap = 'round';
+  g.beginPath(); g.arc(-r * 0.09, r * 0.28, r * 0.09, 0, Math.PI * 0.85); g.stroke();
+  g.beginPath(); g.arc(r * 0.09, r * 0.28, r * 0.09, Math.PI * 0.15, Math.PI); g.stroke();
+  g.restore();
+}
+function scDrawMedal(g, cx, cy, r, pos) {
+  const palette = pos === 1
+    ? { bg: '#ffd43b', rim: '#c98814', hi: '#fff3a1', txt: '#24324f' }
+    : pos === 2
+      ? { bg: '#dee2e6', rim: '#868e96', hi: '#f8f9fa', txt: '#24324f' }
+      : pos === 3
+        ? { bg: '#f0a875', rim: '#b4622b', hi: '#ffd8ba', txt: '#24324f' }
+        : { bg: '#64748b', rim: '#334155', hi: '#94a3b8', txt: '#fff' };
+  g.save();
+  // Ribbon tails for top 3
+  if (pos <= 3) {
+    const rb = pos === 1 ? '#ff6b00' : pos === 2 ? '#3b82f6' : '#d97706';
+    g.fillStyle = rb;
+    g.beginPath();
+    g.moveTo(cx - r * 0.45, cy - r * 1.15);
+    g.lineTo(cx - r * 0.12, cy - r * 1.15);
+    g.lineTo(cx - r * 0.22, cy - r * 0.15);
+    g.lineTo(cx - r * 0.62, cy - r * 0.25);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.moveTo(cx + r * 0.45, cy - r * 1.15);
+    g.lineTo(cx + r * 0.12, cy - r * 1.15);
+    g.lineTo(cx + r * 0.22, cy - r * 0.15);
+    g.lineTo(cx + r * 0.62, cy - r * 0.25);
+    g.closePath();
+    g.fill();
+  }
+  // Outer rim
+  g.fillStyle = palette.bg;
+  g.strokeStyle = palette.rim;
+  g.lineWidth = Math.max(2, r * 0.16);
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  // Inner highlight ring
+  g.strokeStyle = palette.hi;
+  g.lineWidth = Math.max(1.5, r * 0.08);
+  g.beginPath(); g.arc(cx, cy, r * 0.78, 0, Math.PI * 2); g.stroke();
+  // Number
+  g.fillStyle = palette.txt;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `800 ${Math.round(r * 1.02)}px "M PLUS Rounded 1c", system-ui, sans-serif`;
+  g.fillText(String(pos), cx, cy + r * 0.04);
+  g.restore();
+}
+function scDrawCheckers(g, x, y, w, h, sz) {
+  g.save();
+  g.beginPath(); g.rect(x, y, w, h); g.clip();
+  const cols = Math.ceil(w / sz), rows = Math.ceil(h / sz);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      g.fillStyle = (r + c) % 2 === 0 ? '#24324f' : '#fffdf6';
+      g.fillRect(x + c * sz, y + r * sz, sz, sz);
+    }
+  }
+  g.restore();
+}
+function renderScorecardCanvas(data) {
+  const d = data || getScorecardData();
+  const Wc = SCORECARD_W, Hc = SCORECARD_H;
+  const c = document.createElement('canvas');
+  c.width = Wc; c.height = Hc;
+  const g = c.getContext('2d');
+  const FONT = '"M PLUS Rounded 1c", system-ui, -apple-system, sans-serif';
+
+  // Sky gradient background matching game world
+  const sky = g.createLinearGradient(0, 0, 0, Hc);
+  sky.addColorStop(0, '#4fa9ee');
+  sky.addColorStop(0.56, '#9ed5f8');
+  sky.addColorStop(0.77, '#dceef9');
+  sky.addColorStop(0.78, '#717780');
+  sky.addColorStop(1, '#50565f');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, Wc, Hc);
+
+  // Subtle sunburst rays behind card
+  g.save();
+  g.translate(Wc * 0.25, Hc * 0.42);
+  g.fillStyle = 'rgba(255,255,255,0.14)';
+  for (let i = 0; i < 12; i++) {
+    const a0 = (i / 12) * Math.PI * 2;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.arc(0, 0, Wc, a0, a0 + Math.PI / 24);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
+
+  // Highway center dashed lane lines along lower asphalt strip
+  g.fillStyle = 'rgba(255,255,255,0.45)';
+  for (let x = 20; x < Wc; x += 120) {
+    scRoundRect(g, x, Hc - 44, 68, 9, 4);
+    g.fill();
+  }
+  // Subtle road curb orange-white stripe
+  g.fillStyle = '#ff8c42';
+  g.fillRect(0, Math.round(Hc * 0.775), Wc, 8);
+
+  // Main scorecard cream card
+  const cx = 48, cy = 38, cw = Wc - 96, ch = Hc - 76;
+  const accent = d.pos === 1 ? '#ffd43b' : d.pos === 2 ? '#cbd5e1' : d.pos === 3 ? '#f0a875' : '#ff8c42';
+  g.save();
+  g.shadowColor = 'rgba(20,30,55,0.30)';
+  g.shadowBlur = 28;
+  g.shadowOffsetY = 12;
+  g.fillStyle = '#fffdf6';
+  scRoundRect(g, cx, cy, cw, ch, 34);
+  g.fill();
+  g.restore();
+
+  // Card border & top checkered ribbon
+  g.save();
+  scRoundRect(g, cx, cy, cw, ch, 34);
+  g.clip();
+  scDrawCheckers(g, cx, cy, cw, 16, 16);
+  g.fillStyle = 'rgba(255, 140, 66, 0.08)';
+  g.fillRect(cx, cy + 16, cw, 92);
+  g.restore();
+  g.strokeStyle = accent;
+  g.lineWidth = 5;
+  scRoundRect(g, cx, cy, cw, ch, 34);
+  g.stroke();
+
+  // Header row: ham icon + title + mode/distance pill
+  scDrawHamIcon(g, cx + 68, cy + 62, 30);
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#24324f';
+  const titleTxt = scFitText(g, d.title, 540, 38, 26, 800, FONT);
+  g.fillText(titleTxt, cx + 114, d.localTitle ? cy + 52 : cy + 63);
+  if (d.localTitle) {
+    g.fillStyle = '#5c6f8c';
+    const subTxt = scFitText(g, d.localTitle, 540, 20, 15, 700, FONT);
+    g.fillText(subTxt, cx + 116, cy + 84);
+  }
+
+  // Right header pill: HAM RACE · 10,000m
+  const pillText = `HAM RACE  ·  ${d.distStr}`;
+  g.font = `800 24px ${FONT}`;
+  const pillW = Math.min(390, Math.max(260, g.measureText(pillText).width + 44));
+  const pillX = cx + cw - 36 - pillW, pillY = cy + 37, pillH = 50;
+  g.fillStyle = '#24324f';
+  scRoundRect(g, pillX, pillY, pillW, pillH, 25);
+  g.fill();
+  g.fillStyle = '#ffe066';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(scFitText(g, pillText, pillW - 26, 24, 18, 800, FONT), pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+  // Header divider
+  g.strokeStyle = 'rgba(36,50,79,0.10)';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(cx + 36, cy + 108);
+  g.lineTo(cx + cw - 36, cy + 108);
+  g.stroke();
+
+  // Left hero column (position + distance + finish time + best time)
+  const leftX = cx + 38, leftY = cy + 128, leftW = 442, leftH = 390;
+  const heroBg = g.createLinearGradient(leftX, leftY, leftX, leftY + leftH);
+  heroBg.addColorStop(0, d.pos === 1 ? 'rgba(255,212,59,0.22)' : 'rgba(255,140,66,0.10)');
+  heroBg.addColorStop(1, 'rgba(36,50,79,0.03)');
+  g.fillStyle = heroBg;
+  scRoundRect(g, leftX, leftY, leftW, leftH, 26);
+  g.fill();
+  g.strokeStyle = d.pos === 1 ? 'rgba(201,136,20,0.32)' : 'rgba(36,50,79,0.08)';
+  g.lineWidth = 2.5;
+  scRoundRect(g, leftX, leftY, leftW, leftH, 26);
+  g.stroke();
+
+  const heroCx = leftX + leftW / 2;
+  // Medal + big ordinal position
+  scDrawMedal(g, heroCx - 118, leftY + 104, 48, d.pos);
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#24324f';
+  const ordTxt = scFitText(g, d.posStr, 210, 108, 62, 800, FONT);
+  g.fillText(ordTxt, heroCx - 52, leftY + 108);
+
+  // Distance subtitle pill
+  g.fillStyle = 'rgba(36,50,79,0.09)';
+  scRoundRect(g, heroCx - 96, leftY + 172, 192, 38, 19);
+  g.fill();
+  g.fillStyle = '#24324f';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `800 22px ${FONT}`;
+  g.fillText(d.distStr, heroCx, leftY + 192);
+
+  // Big finish time
+  g.fillStyle = '#ff6b00';
+  g.font = `800 72px ${FONT}`;
+  const timeTxt = scFitText(g, d.timeStr, leftW - 36, 72, 46, 800, FONT);
+  g.fillText(timeTxt, heroCx, leftY + 266);
+
+  // Best time badge
+  const bestBg = d.isNewBest ? '#ffe066' : 'rgba(36,50,79,0.08)';
+  const bestFg = d.isNewBest ? '#7c2d12' : '#4a5f80';
+  g.fillStyle = bestBg;
+  scRoundRect(g, leftX + 26, leftY + 320, leftW - 52, 46, 23);
+  g.fill();
+  if (d.isNewBest) {
+    g.strokeStyle = '#e67700';
+    g.lineWidth = 2;
+    scRoundRect(g, leftX + 26, leftY + 320, leftW - 52, 46, 23);
+    g.stroke();
+  }
+  g.fillStyle = bestFg;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const bestTxt = scFitText(g, d.bestLabel, leftW - 76, 22, 15, 800, FONT);
+  g.fillText(bestTxt, heroCx, leftY + 344);
+
+  // Right standings column
+  const stX = leftX + leftW + 30, stY = leftY, stW = cx + cw - 38 - stX, stH = leftH;
+  g.fillStyle = 'rgba(36,50,79,0.045)';
+  scRoundRect(g, stX, stY, stW, stH, 26);
+  g.fill();
+  g.strokeStyle = 'rgba(36,50,79,0.08)';
+  g.lineWidth = 2;
+  scRoundRect(g, stX, stY, stW, stH, 26);
+  g.stroke();
+
+  g.fillStyle = '#5c6f8c';
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.font = `800 20px ${FONT}`;
+  g.fillText(scFitText(g, d.standingsLabel, stW - 44, 20, 15, 800, FONT), stX + 24, stY + 34);
+
+  // 4 Racer rows
+  const rowGap = 13;
+  const rowH = 71;
+  const rowStartY = stY + 58;
+  for (let i = 0; i < 4; i++) {
+    const entry = d.standings[i];
+    if (!entry) continue;
+    const ry = rowStartY + i * (rowH + rowGap);
+    const rx = stX + 18, rw = stW - 36;
+    if (entry.isMe) {
+      g.fillStyle = '#ffe066';
+      scRoundRect(g, rx, ry, rw, rowH, 18);
+      g.fill();
+      g.strokeStyle = '#ff8c42';
+      g.lineWidth = 3;
+      scRoundRect(g, rx, ry, rw, rowH, 18);
+      g.stroke();
+    } else {
+      g.fillStyle = '#ffffff';
+      scRoundRect(g, rx, ry, rw, rowH, 18);
+      g.fill();
+      g.strokeStyle = 'rgba(36,50,79,0.08)';
+      g.lineWidth = 1.5;
+      scRoundRect(g, rx, ry, rw, rowH, 18);
+      g.stroke();
+    }
+
+    // Rank medal circle
+    scDrawMedal(g, rx + 34, ry + rowH / 2, 19, entry.pos);
+
+    // Racer color dot
+    g.fillStyle = entry.color;
+    g.strokeStyle = 'rgba(36,50,79,0.35)';
+    g.lineWidth = 2.5;
+    g.beginPath(); g.arc(rx + 74, ry + rowH / 2, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+
+    // Right side time + gap
+    const rightPad = rx + rw - 18;
+    g.textAlign = 'right';
+    g.textBaseline = 'middle';
+    g.fillStyle = entry.isMe ? '#24324f' : '#334155';
+    g.font = `800 25px ${FONT}`;
+    g.fillText(entry.timeStr, rightPad, entry.gapStr ? ry + rowH * 0.38 : ry + rowH / 2 + 1);
+    if (entry.gapStr) {
+      g.fillStyle = entry.isMe ? '#9a3412' : '#64748b';
+      g.font = `700 16px ${FONT}`;
+      g.fillText(entry.gapStr, rightPad, ry + rowH * 0.72);
+    }
+
+    // Name (clamped so it never collides with time)
+    const timeReserve = 148;
+    const nameX = rx + 98;
+    const nameMaxW = Math.max(80, rw - 98 - timeReserve - 10);
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillStyle = '#24324f';
+    const nmTxt = scFitText(g, entry.name, nameMaxW, 25, 17, 800, FONT);
+    g.fillText(nmTxt, nameX, ry + rowH / 2 + 1);
+  }
+
+  // Footer bar
+  g.strokeStyle = 'rgba(36,50,79,0.10)';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(cx + 36, cy + ch - 62);
+  g.lineTo(cx + cw - 36, cy + ch - 62);
+  g.stroke();
+
+  g.textBaseline = 'middle';
+  g.textAlign = 'left';
+  g.fillStyle = '#5c6f8c';
+  g.font = `800 21px ${FONT}`;
+  g.fillText(`${d.distStr} · 4-HAMSTER SHOWDOWN`, cx + 38, cy + ch - 31);
+
+  g.textAlign = 'right';
+  g.fillStyle = '#24324f';
+  g.font = `800 23px ${FONT}`;
+  g.fillText(d.urlText, cx + cw - 38, cy + ch - 31);
+
+  return c;
+}
+function scorecardKey() {
+  const st = (raceFinishStandings || []).map(x => `${x.id}:${Math.round((x.finishTime || 0) * 100)}:${Math.floor(x.F || 0)}`).join(',');
+  return `${lang}:sc:${playerFinishPos}:${Math.round((playerFinishTime || 0) * 100)}:${hamBestTime != null ? Math.round(hamBestTime * 100) : 'n'}:${raceNewBest ? 1 : 0}:${claimedName || ''}:${st}`;
+}
+function canShareScorecardFile(file) {
+  try {
+    return !!(file && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }));
+  } catch {
+    return false;
+  }
+}
+function updateScorecardButtons() {
+  const busy = !!scorecardCache?.busy;
+  const xBtn = $('shareScoreX'), waBtn = $('shareScoreWa');
+  const xT = $('shareScoreXT'), waT = $('shareScoreWaT');
+  if (xBtn) {
+    xBtn.classList.toggle('busy', busy);
+    xBtn.disabled = busy;
+  }
+  if (waBtn) {
+    waBtn.classList.toggle('busy', busy);
+    waBtn.disabled = busy;
+  }
+  if (xT) xT.textContent = busy ? tx('scoreGenerating') : tx('shareScoreX');
+  if (waT) waT.textContent = busy ? tx('scoreGenerating') : tx('shareScoreWa');
+  const img = $('scorecardPreview');
+  if (img) img.alt = tx('scorePreviewAlt');
+}
+function dataUrlToFile(dataUrl, fileName) {
+  try {
+    const parts = dataUrl.split(',');
+    const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+    const bin = atob(parts[1]);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], fileName, { type: mime });
+  } catch {
+    return null;
+  }
+}
+function prepareScorecard() {
+  if (!isRace()) return null;
+  const key = scorecardKey();
+  if (scorecardCache?.key === key && (scorecardCache.file || scorecardCache.busy)) {
+    updateScorecardButtons();
+    if (scorecardCache.blobUrl && $('scorecardPreview')) {
+      $('scorecardPreview').src = scorecardCache.blobUrl;
+      $('scorecardPreviewWrap').hidden = false;
+      $('scorecardStatus').textContent = tx('scoreReady');
+    }
+    return scorecardCache.promise || Promise.resolve(scorecardCache);
+  }
+  clearScorecardCache();
+  const data = getScorecardData();
+  const job = scorecardCache = { key, data, file: null, blobUrl: '', dataUrl: '', busy: true, error: '', promise: null };
+  const wrap = $('scorecardPreviewWrap'), img = $('scorecardPreview'), st = $('scorecardStatus');
+  if (wrap) wrap.hidden = false;
+  if (st) st.textContent = tx('scoreGenerating');
+  updateScorecardButtons();
+  job.promise = (async () => {
+    try {
+      // Paint immediately with currently available fonts for instant thumbnail preview
+      let canvas = renderScorecardCanvas(data);
+      let blob = await new Promise(r => {
+        try { canvas.toBlob(r, 'image/png'); } catch { r(null); }
+      });
+      let file = blob ? new File([blob], data.fileName, { type: 'image/png' }) : null;
+      let dataUrl = '';
+      if (!file) {
+        dataUrl = canvas.toDataURL('image/png');
+        file = dataUrlToFile(dataUrl, data.fileName);
+      }
+      if (scorecardCache !== job) return job;
+      job.file = file;
+      job.dataUrl = dataUrl;
+      if (file) {
+        job.blobUrl = URL.createObjectURL(file);
+      } else if (dataUrl) {
+        job.blobUrl = dataUrl;
+      }
+      job.busy = false;
+      if (img && job.blobUrl) {
+        img.src = job.blobUrl;
+        img.alt = tx('scorePreviewAlt');
+      }
+      if (st) st.textContent = file ? tx('scoreReady') : tx('scoreErr');
+      if (wrap) wrap.hidden = false;
+      updateScorecardButtons();
+      // If webfont finishes loading after initial draw, re-render once for crisp typography
+      if (document.fonts && document.fonts.status !== 'loaded') {
+        document.fonts.ready.then(() => {
+          if (scorecardCache !== job || !isRace() || $('result').hidden) return;
+          try {
+            const c2 = renderScorecardCanvas(data);
+            c2.toBlob(b2 => {
+              if (!b2 || scorecardCache !== job) return;
+              const f2 = new File([b2], data.fileName, { type: 'image/png' });
+              const u2 = URL.createObjectURL(f2);
+              const old = job.blobUrl;
+              job.file = f2;
+              job.blobUrl = u2;
+              if (img) img.src = u2;
+              if (old && old.startsWith('blob:')) setTimeout(() => { try { URL.revokeObjectURL(old); } catch {} }, 2000);
+            }, 'image/png');
+          } catch {}
+        }).catch(() => {});
+      }
+      return job;
+    } catch (err) {
+      if (scorecardCache !== job) return job;
+      job.busy = false;
+      job.error = String(err?.message || err || 'error');
+      if (st) st.textContent = tx('scoreErr');
+      updateScorecardButtons();
+      return job;
+    }
+  })();
+  return job.promise;
+}
+function triggerFileDownload(url, fileName) {
+  if (!url) return false;
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName || 'street-racer-ham-scorecard.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch {
+    return false;
+  }
+}
+function showScorecardNote(message, dlUrl, dlName, openUrl, openLabel) {
+  const note = $('shareNote');
+  if (!note) return;
+  shareNoteOwner = 'scorecard';
+  note.textContent = '';
+  const span = document.createElement('span');
+  span.textContent = message;
+  note.append(span);
+  if (dlUrl) {
+    const dl = document.createElement('a');
+    dl.href = dlUrl;
+    dl.download = dlName || 'street-racer-ham-scorecard.png';
+    dl.textContent = tx('scoreDl');
+    note.append(dl);
+  }
+  if (openUrl && openLabel) {
+    const op = document.createElement('a');
+    op.href = openUrl;
+    op.target = '_blank';
+    op.rel = 'noopener noreferrer';
+    op.textContent = openLabel;
+    note.append(op);
+  }
+}
+function shareScorecard(target) {
+  const isWa = target === 'wa';
+  const meta = getShareMeta();
+  const intentUrl = isWa ? meta.waUrl : meta.xUrl;
+  const openLabel = isWa ? tx('scoreOpenWa') : tx('scoreOpenX');
+  const noteMsg = isWa ? tx('scoreDlNoteWa') : tx('scoreDlNoteX');
+  const runFallback = job => {
+    const url = job?.blobUrl || job?.dataUrl || '';
+    const name = job?.file?.name || meta.pngName;
+    if (url) {
+      triggerFileDownload(url, name);
+      const win = window.open(intentUrl, '_blank', 'noopener,noreferrer');
+      showScorecardNote(noteMsg, url, name, win ? '' : intentUrl, win ? '' : openLabel);
+    } else {
+      const win = window.open(intentUrl, '_blank', 'noopener,noreferrer');
+      showScorecardNote(tx('scoreErr'), '', name, win ? '' : intentUrl, win ? '' : openLabel);
+    }
+  };
+  const activeJob = scorecardCache?.key === scorecardKey() ? scorecardCache : null;
+  if (!activeJob) {
+    const p = prepareScorecard();
+    if (p) p.then(job => runFallback(job));
+    return;
+  }
+  if (activeJob.busy) {
+    activeJob.promise?.then(job => {
+      if (job?.file && canShareScorecardFile(job.file)) {
+        navigator.share({ files: [job.file], text: meta.fullText, title: meta.title }).catch(err => {
+          if (err && err.name === 'AbortError') return;
+          runFallback(job);
+        });
+      } else {
+        runFallback(job);
+      }
+    });
+    return;
+  }
+  const file = activeJob.file;
+  if (canShareScorecardFile(file)) {
+    navigator.share({ files: [file], text: meta.fullText, title: meta.title }).catch(err => {
+      if (err && err.name === 'AbortError') return;
+      runFallback(activeJob);
+    });
+    return;
+  }
+  runFallback(activeJob);
+}
+$('shareScoreX').addEventListener('click', () => shareScorecard('x'));
+$('shareScoreWa').addEventListener('click', () => shareScorecard('wa'));
+
 // Result画像: 屋根の上で目を回すハムスターが入るように、正方形に切り抜く
 let snap = null, shareCache = null, shareFallbackUrl = '';
 function clearShareFallbackUrl() {
@@ -3658,11 +4396,13 @@ function shareLabel() {
   const a = $('share'), j = shareCache, busy = !!j?.busy;
   a.classList.toggle('busy', busy); a.setAttribute('aria-disabled', busy ? 'true' : 'false');
   if (busy) a.setAttribute('tabindex', '-1'); else a.removeAttribute('tabindex');
-  a.textContent = busy ? `${tx('making')} ${Math.round(j.p * 100)}%` : tx('share');
+  a.textContent = busy ? `${tx('making')} ${Math.round(j.p * 100)}%` : (isRace() ? tx('shareGif') : tx('share'));
   a.style.setProperty('--p', busy ? `${Math.round(j.p * 100)}%` : '0%');
   const note = $('shareNote');
   if (!note) return;
+  if (shareNoteOwner === 'scorecard') return;
   if (!busy && j && j.key === shareKey() && (j.fallback || j.gifError === 'cdn')) {
+    shareNoteOwner = 'gif';
     note.textContent = '';
     const span = document.createElement('span');
     span.textContent = tx('gifFallback');
@@ -3676,7 +4416,8 @@ function shareLabel() {
       dl.textContent = tx('gifDl');
       note.append(dl);
     }
-  } else {
+  } else if (shareNoteOwner === 'gif') {
+    shareNoteOwner = '';
     note.textContent = '';
   }
 }
@@ -4201,7 +4942,7 @@ function applyLang() {
   $('modeRace').querySelector('.mSub').textContent = tx('modeRaceSub');
   $('startBtn').textContent = tx('startBtn');
   $('toModeBtn').textContent = tx('backMode');
-  $('again').textContent = tx('again'); shareLabel();
+  $('again').textContent = tx('again'); shareLabel(); updateScorecardButtons();
   $('rkTitle').textContent = tx('rank'); $('tabToday').textContent = tx('tabToday'); $('tabAll').textContent = tx('tabAll');
   $('rkName').placeholder = tx('rkName'); $('rkSend').textContent = tx('rkSend');
   $('startName').placeholder = tx('rkName'); $('startNameBtn').textContent = tx('nameSave'); $('startNameChange').textContent = tx('nameChange'); renderStartName();
@@ -4270,7 +5011,7 @@ const warm = [
 // 確認用（手元の ?dbg のときだけ。上の DBG を参照）
 if (DBG) window.__bh = {
   get state() { return state; }, get mode() { return gameMode; }, setMode, get rivals() { return rivals; }, get boosts() { return boosts; }, get raceElapsed() { return raceElapsed; },
-  get gifFrames() { return gifFrames; }, get shareCache() { return shareCache; }, getShareMeta,
+  get gifFrames() { return gifFrames; }, get shareCache() { return shareCache; }, getShareMeta, getShareUrls, getScorecardData, renderScorecardCanvas, get scorecardCache() { return scorecardCache; },
   get crashCar() { return crashCar; }, sim, get cars() { return cars; }, D, vAt, scene, camera, road, ground, THREE,
   start() { firstInput(); }, reset() { reset(true); },
   crashNow() { if (state === 'ready') firstInput(); const c = cars.filter(c => carPos(c, sim.t) - sim.F > 0).sort((a, b) => carPos(a, sim.t) - carPos(b, sim.t))[0]; sim.hx = sim.phx = sim.tx = c.x; },
