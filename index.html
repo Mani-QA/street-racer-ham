@@ -1158,6 +1158,33 @@ function setNightLights(k) { // k: 0（昼）〜 1（夜）
   LM.beam.opacity = 0.85 * k; LM.tail.opacity = 0.9 * k; LM.pool.opacity = 0.85 * k; LM.halo.opacity = 0.85 * k;
 }
 const catTex = new THREE.TextureLoader().load('cat.png'); catTex.colorSpace = THREE.SRGBColorSpace; catTex.anisotropy = ANISO;
+const taxiCheckTex = ctex(256, 32, (g, w, h) => {
+  const sz = 16;
+  for (let y = 0; y < h; y += sz) for (let x = 0; x < w; x += sz) {
+    g.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#181b20' : '#ffffff';
+    g.fillRect(x, y, sz, sz);
+  }
+}, true);
+taxiCheckTex.repeat.set(3, 1);
+const taxiCheckRearTex = ctex(256, 32, (g, w, h) => {
+  const sz = 16;
+  for (let y = 0; y < h; y += sz) for (let x = 0; x < w; x += sz) {
+    g.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#181b20' : '#ffffff';
+    g.fillRect(x, y, sz, sz);
+  }
+});
+const taxiSignTex = ctex(256, 96, (g, w, h) => {
+  g.fillStyle = '#ffd426';
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#181b20';
+  g.lineWidth = 10;
+  g.strokeRect(5, 5, w - 10, h - 10);
+  g.fillStyle = '#181b20';
+  g.font = '900 58px system-ui, -apple-system, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('TAXI', w / 2, h / 2 + 3);
+});
 // 湯気・土ぼこり用の「雲」の模様（ぼかした塊を重ね、ふちは必ず透明に。形の違うものを4種類）
 const cloudTex = [0, 1, 2, 3].map(k => ctex(128, 128, (g, w) => {
   const R = mulberry32(100 + k);
@@ -1180,6 +1207,11 @@ const M = {
   glass: std('#2b3d52', 0.06, 0.5, { envMapIntensity: 1.4 }), dark: std('#2b2e33', 0.7), rubber: std('#25272b', 0.85), hub: std('#c9ced3', 0.3, 0.7),
   tail: std('#ff4a3d', 0.35, 0, { emissive: '#ff2a1c', emissiveIntensity: 1.3 }), plate: std('#f4f2e6', 0.6),
   box: std('#f4f0e6', 0.55), cat: new THREE.MeshStandardMaterial({ map: catTex, transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+  taxiBody: std('#ffc400', 0.25, 0.25, { envMapIntensity: 1.15 }),
+  taxiCheck: std('#ffffff', 0.45, 0.05, { map: taxiCheckTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+  taxiCheckRear: std('#ffffff', 0.45, 0.05, { map: taxiCheckRearTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+  taxiSignFace: std('#ffe066', 0.25, 0.05, { map: taxiSignTex, emissive: '#ffcc00', emissiveMap: taxiSignTex, emissiveIntensity: 0.45 }),
+  taxiSignEdge: std('#ffbf00', 0.3, 0.1, { emissive: '#ffaa00', emissiveIntensity: 0.35 }),
 };
 const paint = c => std(c, 0.3, 0.3, { envMapIntensity: 1.1 });
 const SEDAN_C = ['#f4f1ea', '#e85d5d', '#4b7bd6', '#ffd166', '#7cc6a4', '#b9bec6', '#f59fb7', '#39404f'].map(paint);
@@ -1201,6 +1233,7 @@ const TYPES = {
   sedan: { L: 4.5, W: 1.8, roofY: 1.42, roofZ: 0.3 },
   truck: { L: 9.6, W: 2.45, roofY: 3.55, roofZ: 2.6 },
   bus: { L: 11, W: 2.5, roofY: 3.22, roofZ: 2.5 },
+  taxi: { L: 4.5, W: 1.8, roofY: 1.42, roofZ: 0.3 },
 };
 function part(g, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, shadow = false) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz);
@@ -1217,7 +1250,7 @@ function buildCar(type, r) {
     if (!o.isMesh) return;
     o.frustumCulled = false;
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-    if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 0.6) g.userData.det.push(o);
+    if (!o.userData.keepLod && o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 0.6) g.userData.det.push(o);
     if (o.castShadow) g.userData.sh.push(o);
   });
   // ヘッドライトの光（車の前の路面）とテールランプのにじみ（後ろ）
@@ -1226,7 +1259,7 @@ function buildCar(type, r) {
   const gm = new THREE.Mesh(G.plane, LM.tail); gm.position.set(0, tl.y, tl.z + 0.06); gm.scale.set(tl.x * 4, 0.95, 1); gm.frustumCulled = false; g.add(gm);
   bendAll(g); return g;
 }
-const TAIL = { sedan: { x: 0.62, y: 0.8, z: 2.26 }, truck: { x: 0.95, y: 0.67, z: 4.54 }, bus: { x: 1.0, y: 0.9, z: 5.52 } };
+const TAIL = { sedan: { x: 0.62, y: 0.8, z: 2.26 }, truck: { x: 0.95, y: 0.67, z: 4.54 }, bus: { x: 1.0, y: 0.9, z: 5.52 }, taxi: { x: 0.62, y: 0.8, z: 2.26 } };
 // 0: 近い（全部・影あり） 1: 中くらい（影なし） 2: 遠い（小さい部品も省く）
 function carLod(g, rel) {
   const l = rel < 60 ? 0 : rel < 170 ? 1 : 2, u = g.userData;
@@ -1242,6 +1275,27 @@ function buildCar0(type, r) {
     part(g, G.sBody, pm, 0, 0.63, 0, 1, 1, 1, true);
     part(g, G.sCab, M.glass, 0, 1.12, 0.25, 1, 1, 1, true);
     part(g, G.sRoof, pm, 0, 1.38, 0.3);
+    for (const s of [-1, 1]) part(g, G.box, M.tail, 0.62 * s, 0.8, 2.22, 0.4, 0.13, 0.08);
+    part(g, G.box, M.dark, 0, 0.42, 2.2, 1.78, 0.16, 0.14);
+    part(g, G.box, M.plate, 0, 0.62, 2.26, 0.42, 0.2, 0.03);
+    wheels(g, false, [-0.8, 0.8], [-1.45, 1.45]);
+  } else if (type === 'taxi') {
+    const pm = M.taxiBody;
+    part(g, G.sBody, pm, 0, 0.63, 0, 1, 1, 1, true);
+    part(g, G.sCab, M.glass, 0, 1.12, 0.25, 1, 1, 1, true);
+    part(g, G.sRoof, pm, 0, 1.38, 0.3);
+    for (const s of [-1, 1]) {
+      const st = part(g, G.plane, M.taxiCheck, 0.908 * s, 0.65, 0, 3.7, 0.18, 1);
+      st.rotation.y = s * Math.PI / 2;
+      st.userData.keepLod = true;
+    }
+    const rearSt = part(g, G.plane, M.taxiCheckRear, 0, 0.67, 2.256, 1.56, 0.15, 1);
+    rearSt.userData.keepLod = true;
+    const signBase = part(g, G.box, M.dark, 0, 1.43, -0.48, 0.72, 0.04, 0.26);
+    signBase.userData.keepLod = true;
+    const signMats = [M.taxiSignEdge, M.taxiSignEdge, M.taxiSignEdge, M.taxiSignEdge, M.taxiSignFace, M.taxiSignFace];
+    const signBox = part(g, G.box, signMats, 0, 1.56, -0.48, 0.74, 0.24, 0.22);
+    signBox.userData.keepLod = true;
     for (const s of [-1, 1]) part(g, G.box, M.tail, 0.62 * s, 0.8, 2.22, 0.4, 0.13, 0.08);
     part(g, G.box, M.dark, 0, 0.42, 2.2, 1.78, 0.16, 0.14);
     part(g, G.box, M.plate, 0, 0.62, 2.26, 0.42, 0.2, 0.03);
@@ -2009,7 +2063,10 @@ addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => {
   if (e.pointerId !== dragId) return;
   const dx = e.clientX - dragX; dragX = e.clientX;
-  if (state === 'play' || state === 'ready' || state === 'countdown') sim.tx = clamp(sim.tx + dx * dragK(), -XLIM, XLIM);
+  if (state === 'play' || state === 'ready' || state === 'countdown') {
+    const lim = !isRace() && state === 'play' && taxi.active ? TAXI_XLIM : XLIM;
+    sim.tx = clamp(sim.tx + dx * dragK(), -lim, lim);
+  }
 });
 const ptrUp = e => { if (e.pointerId === dragId) dragId = null; };
 addEventListener('pointerup', ptrUp); addEventListener('pointercancel', ptrUp);
@@ -2154,7 +2211,7 @@ function findHornMove(carList, hx, t, F) {
   const pLane = hx < -LANE_W / 2 ? 0 : hx > LANE_W / 2 ? 2 : 1;
   let target = null, bestRel = Infinity;
   for (const c of carList) {
-    if (c.ignored || c.changing) continue;
+    if (c.ignored || c.changing || c.isTaxi) continue;
     const rel = carPos(c, t) - F;
     if (rel + c.L / 2 <= HAM_HL || rel > 220) continue;
     const inPath = Math.abs(c.x - hx) < c.W / 2 + HAM_HW + 1.1 || c.lane === pLane;
@@ -2215,6 +2272,232 @@ $('hornBtn').addEventListener('pointerdown', e => {
 $('hornBtn').addEventListener('click', e => {
   if (e.detail === 0) { initAudio(); triggerHorn(); }
 });
+
+// ===== Yellow Taxi (Solo mode) =====
+const TAXI_INTERVAL = 2000;
+const TAXI_RIDE_DIST = 3000;
+const TAXI_ROOF_Y = TYPES.taxi.roofY;
+const TAXI_Z_OFF = -0.42;
+const TAXI_XLIM = LANE_W * 1.5 - 0.95;
+const TAXI_LAT_V = 24;
+const TAXI_MOUNT_DUR = 0.42;
+const TAXI_DISMOUNT_DUR = 0.52;
+const TAXI_GRACE_AFTER = 0.45;
+const taxi = {
+  nextDist: TAXI_INTERVAL,
+  spawned: null,
+  active: false,
+  phase: 'none',
+  mesh: null,
+  startF: 0,
+  endF: 0,
+  mountT: 0,
+  pmountT: 0,
+  mountFromX: 0,
+  mountFromZ: 0,
+  x: 0,
+  px: 0,
+  z: TAXI_Z_OFF,
+  pz: TAXI_Z_OFF,
+  joltT: 0,
+  joltDir: 1,
+  dismountT: 0,
+  pdismountT: 0,
+  graceT: 0,
+  camK: 0,
+  departing: null,
+  ridesCount: 0,
+  spawnsCount: 0,
+};
+function resetTaxi() {
+  if (taxi.mesh) { scene.remove(taxi.mesh); taxi.mesh = null; }
+  if (taxi.departing?.mesh) { scene.remove(taxi.departing.mesh); }
+  taxi.departing = null;
+  taxi.spawned = null;
+  taxi.nextDist = TAXI_INTERVAL;
+  taxi.active = false;
+  taxi.phase = 'none';
+  taxi.startF = 0;
+  taxi.endF = 0;
+  taxi.mountT = taxi.pmountT = 0;
+  taxi.mountFromX = taxi.mountFromZ = 0;
+  taxi.x = taxi.px = 0;
+  taxi.z = taxi.pz = TAXI_Z_OFF;
+  taxi.joltT = 0;
+  taxi.joltDir = 1;
+  taxi.dismountT = taxi.pdismountT = 0;
+  taxi.graceT = 0;
+  taxi.camK = 0;
+  taxi.ridesCount = 0;
+  taxi.spawnsCount = 0;
+}
+function spawnTaxiAt(targetDist, forceNow = false) {
+  const offsets = [0, 14, -14, 28, -28, 42, -42, 56, -56, 70, 84];
+  const laneOrder = [0, 1, 2];
+  for (let i = 2; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const tmp = laneOrder[i]; laneOrder[i] = laneOrder[j]; laneOrder[j] = tmp; }
+  let chosen = null, fallback = null;
+  const minCandF = forceNow ? sim.F + 40 : sim.F + 260;
+  for (const off of offsets) {
+    const candF = targetDist + off;
+    if (candF < minCandF) continue;
+    const tk = timeForDist(candF);
+    let blockedMask = 0;
+    for (let l = 0; l < 3; l++) {
+      const lx = LANES[l];
+      for (const c of cars) {
+        if (c.ignored) continue;
+        if (Math.abs(c.x - lx) < (TYPES.taxi.W + c.W) / 2 + 0.55) {
+          const pAtTk = carPos(c, tk);
+          const pNow = carPos(c, sim.t);
+          const taxiNow = D(tk) + LANE_V[l] * (sim.t - tk);
+          if (Math.abs(pAtTk - candF) < (TYPES.taxi.L + c.L) / 2 + 12 || Math.abs(pNow - taxiNow) < (TYPES.taxi.L + c.L) / 2 + 10) {
+            blockedMask |= (1 << l);
+            break;
+          }
+        }
+      }
+    }
+    const blockedCount = ((blockedMask & 1) ? 1 : 0) + ((blockedMask & 2) ? 1 : 0) + ((blockedMask & 4) ? 1 : 0);
+    for (const l of laneOrder) {
+      if (blockedMask & (1 << l)) continue;
+      if (blockedCount <= 1) { chosen = { lane: l, tk, candF }; break; }
+      if (!fallback) fallback = { lane: l, tk, candF };
+    }
+    if (chosen) break;
+  }
+  const pick = chosen || fallback;
+  if (!pick) return null;
+  const T_ = TYPES.taxi;
+  const c = { type: 'taxi', isTaxi: true, lane: pick.lane, x: LANES[pick.lane], v: LANE_V[pick.lane], tk: pick.tk, L: T_.L, W: T_.W, T: T_, g: null, r: 0, passed: false, wh: false, targetDist: pick.candF };
+  cars.push(c);
+  taxi.spawned = c;
+  taxi.spawnsCount++;
+  return c;
+}
+function maybeSpawnTaxi() {
+  if (isRace() || state !== 'play') return;
+  if (taxi.active || taxi.phase === 'dismount') return;
+  if (taxi.spawned) {
+    const sRel = carPos(taxi.spawned, sim.t) - sim.F;
+    if (taxi.spawned.ignored || sRel < -taxi.spawned.L / 2 - 15) taxi.spawned = null;
+    else return;
+  }
+  while (taxi.nextDist < sim.F + 120) taxi.nextDist += TAXI_INTERVAL;
+  if (sim.F + 560 < taxi.nextDist) return;
+  const spawned = spawnTaxiAt(taxi.nextDist, false);
+  if (spawned) taxi.nextDist += TAXI_INTERVAL;
+}
+function startTaxiRide(c, rel) {
+  if (isRace() || taxi.active) return;
+  c.ignored = true;
+  if (taxi.spawned === c) taxi.spawned = null;
+  let mesh = c.g;
+  c.g = null;
+  if (!mesh) { mesh = buildCar('taxi', 0); scene.add(mesh); }
+  mesh.visible = true;
+  carLod(mesh, 0);
+  if (taxi.mesh && taxi.mesh !== mesh) scene.remove(taxi.mesh);
+  taxi.active = true;
+  taxi.phase = 'mount';
+  taxi.mesh = mesh;
+  taxi.startF = sim.F;
+  taxi.endF = sim.F + TAXI_RIDE_DIST;
+  taxi.mountT = taxi.pmountT = 0;
+  taxi.mountFromX = sim.hx;
+  taxi.mountFromZ = -rel;
+  taxi.x = taxi.px = clamp(c.x, -TAXI_XLIM, TAXI_XLIM);
+  taxi.z = taxi.pz = -rel;
+  taxi.joltT = 0;
+  taxi.joltDir = 1;
+  taxi.dismountT = taxi.pdismountT = 0;
+  taxi.graceT = 0;
+  taxi.ridesCount++;
+  sim.tx = taxi.x;
+  sim.hx = sim.phx = taxi.x;
+  sSqueak();
+  tone('triangle', 340, 620, 0.18, 0.22, 0, 0.005);
+  vibrate(25);
+  puff(V3(c.x, 0.6, -rel), 5, 1.2);
+}
+function endTaxiRide() {
+  taxi.active = false;
+  taxi.phase = 'dismount';
+  taxi.dismountT = taxi.pdismountT = 0;
+  taxi.graceT = TAXI_DISMOUNT_DUR + TAXI_GRACE_AFTER;
+  taxi.nextDist = Math.ceil(taxi.endF) + TAXI_INTERVAL;
+  if (taxi.departing?.mesh) scene.remove(taxi.departing.mesh);
+  const depX = taxi.x;
+  const depF = sim.F - taxi.z;
+  taxi.departing = taxi.mesh ? {
+    mesh: taxi.mesh,
+    x: depX,
+    px: depX,
+    F: depF,
+    pF: depF,
+    v: sim.v + 52,
+    targetX: clamp(depX + (depX >= 0 ? -1.4 : 1.4), -TAXI_XLIM, TAXI_XLIM),
+  } : null;
+  taxi.mesh = null;
+  for (const c of cars) {
+    if (c.ignored) continue;
+    const rel = carPos(c, sim.t) - sim.F;
+    if (rel > -c.L / 2 - 4 && rel < 70 && Math.abs(c.x - sim.hx) < c.W / 2 + HAM_HW + 0.65) {
+      const dir = c.x >= sim.hx ? 1 : -1;
+      c.nudgeVx = dir * 16;
+      c.joltT = 0.35;
+      c.joltDir = dir;
+      c.taxiNudged = true;
+    }
+  }
+  tone('triangle', 520, 320, 0.16, 0.18, 0, 0.005);
+  puff(V3(sim.hx, TAXI_ROOF_Y, 0), 4, 1.0);
+}
+function stepTaxi() {
+  taxi.px = taxi.x;
+  taxi.pz = taxi.z;
+  taxi.pmountT = taxi.mountT;
+  taxi.pdismountT = taxi.dismountT;
+  if (taxi.joltT > 0) taxi.joltT = Math.max(0, taxi.joltT - DT);
+  if (taxi.graceT > 0) taxi.graceT = Math.max(0, taxi.graceT - DT);
+  if (taxi.active) {
+    taxi.x = sim.hx;
+    if (taxi.phase === 'mount') {
+      taxi.mountT += DT;
+      const mk = clamp(taxi.mountT / TAXI_MOUNT_DUR, 0, 1);
+      taxi.z = lerp(taxi.mountFromZ, TAXI_Z_OFF, ease(mk));
+      if (taxi.mountT >= TAXI_MOUNT_DUR) {
+        taxi.phase = 'ride';
+        taxi.z = TAXI_Z_OFF;
+        sLand();
+        puff(V3(taxi.x, TAXI_ROOF_Y + 0.1, 0), 4, 1.0);
+      }
+    } else {
+      taxi.z = TAXI_Z_OFF;
+    }
+    if (sim.F >= taxi.endF) endTaxiRide();
+  } else if (taxi.phase === 'dismount') {
+    taxi.dismountT += DT;
+    if (taxi.dismountT >= TAXI_DISMOUNT_DUR) {
+      taxi.phase = 'none';
+      sLand();
+      puff(V3(sim.hx, 0.2, 0), 4, 0.9);
+    }
+  }
+}
+function stepDepartingTaxi() {
+  const dep = taxi.departing;
+  if (!dep) return;
+  dep.px = dep.x;
+  dep.pF = dep.F;
+  dep.v = Math.max(dep.v, sim.v + 48);
+  dep.F += dep.v * DT;
+  dep.x = lerp(dep.x, dep.targetX, damp(2.2, DT));
+  const rel = dep.F - sim.F;
+  if (rel > 700 || rel < -90) {
+    if (dep.mesh) scene.remove(dep.mesh);
+    taxi.departing = null;
+  }
+}
 
 // ===== ゲームモード（Solo Race / Ham Race） =====
 const RACE_DIST = 10000, BOOST_DUR = 3.0, BOOST_MULT = 1.4, COUNTDOWN_STEP = 0.8;
@@ -2955,6 +3238,7 @@ function reset(keepRank) {
   resetRivals();
   beatToday = false; beatAll = false; beatChallenge = false; milestoneIdx = 0; clearCelebration();
   hornCharges = 0; hornEarned = 0; renderHornBtn();
+  resetTaxi();
   resetCoinSchedule(); renderHudStats();
   hamRoot.visible = true;
   hamRoot.position.set(0, 0, 0); hamRoot.rotation.set(0, Math.PI, 0); hamFlip.rotation.set(0, 0, 0); hamPose.rotation.set(0, 0, 0); stars.visible = false;
@@ -3049,12 +3333,24 @@ function step() {
   if (state === 'play') {
     sim.t += DT; sim.F = D(sim.t); sim.v = vAt(sim.t); sim.vis += sim.v * DT;
     if (invulnT > 0) invulnT = Math.max(0, invulnT - DT);
-    sim.tx = clamp(sim.tx + keyAxis() * 21 * DT, -XLIM, XLIM);
-    sim.hx += clamp((sim.tx - sim.hx) * 28 * DT, -LAT_V * DT, LAT_V * DT);
+    const xLimNow = taxi.active ? TAXI_XLIM : XLIM;
+    const latVNow = taxi.active ? TAXI_LAT_V : LAT_V;
+    const latResp = taxi.active ? 18 : 28;
+    sim.tx = clamp(sim.tx + keyAxis() * 21 * DT, -xLimNow, xLimNow);
+    sim.hx += clamp((sim.tx - sim.hx) * latResp * DT, -latVNow * DT, latVNow * DT);
     ensureRows(sim.t, sim.F);
+    maybeSpawnTaxi();
+    stepTaxi();
+    stepDepartingTaxi();
     maybeSpawnCoin();
     for (const c of cars) {
       if (c.ignored) continue;
+      if (c.joltT > 0) c.joltT = Math.max(0, c.joltT - DT);
+      if (c.nudgeVx) {
+        c.x = clamp(c.x + c.nudgeVx * DT, -ROAD_W / 2 + c.W / 2, ROAD_W / 2 - c.W / 2);
+        c.nudgeVx *= Math.exp(-6 * DT);
+        if (Math.abs(c.nudgeVx) < 0.1) c.nudgeVx = 0;
+      }
       if (c.targetX != null) {
         const diff = c.targetX - c.x;
         const stepX = clamp(diff, -14 * DT, 14 * DT);
@@ -3063,8 +3359,39 @@ function step() {
       }
       const rel = carPos(c, sim.t) - sim.F;
       const dx = Math.abs(sim.hx - c.x);
-      if (Math.abs(rel) < c.L / 2 + HAM_HL) {
+      if (taxi.active) {
+        const tRel = rel + taxi.z;
+        if (Math.abs(tRel) < (c.L + TYPES.taxi.L) / 2 && Math.abs(taxi.x - c.x) < (c.W + TYPES.taxi.W) / 2 - 0.12) {
+          if (!c.taxiNudged) {
+            c.taxiNudged = true;
+            let nudgeDir = c.x >= taxi.x ? 1 : -1;
+            const maxX = ROAD_W / 2 - c.W / 2 - 0.2;
+            if (nudgeDir > 0 && c.x > maxX - 0.6) nudgeDir = -1;
+            else if (nudgeDir < 0 && c.x < -maxX + 0.6) nudgeDir = 1;
+            c.nudgeVx = nudgeDir * 15;
+            c.joltT = 0.42;
+            c.joltDir = nudgeDir;
+            taxi.joltT = 0.28;
+            taxi.joltDir = -nudgeDir;
+            shake = Math.max(shake, 0.34);
+            vibrate(25);
+            sBump();
+            puff(V3((taxi.x + c.x) * 0.5, 0.7, -Math.max(0.2, rel)), 5, 1.3);
+          }
+        }
+      } else if (Math.abs(rel) < c.L / 2 + HAM_HL) {
         if (dx < c.W / 2 + HAM_HW) {
+          if (c.isTaxi) { startTaxiRide(c, rel); continue; }
+          if (taxi.graceT > 0) {
+            if (!c.taxiNudged) {
+              c.taxiNudged = true;
+              const dir = c.x >= sim.hx ? 1 : -1;
+              c.nudgeVx = dir * 15;
+              c.joltT = 0.35;
+              c.joltDir = dir;
+            }
+            continue;
+          }
           if (invulnT > 0) continue;
           if (extraLives > 0) { useExtraLife(c); continue; }
           crash(c, rel); return;
@@ -3075,18 +3402,21 @@ function step() {
       if (!c.wh && rel < (rv * 0.35)) {
         c.wh = true;
         const gap = dx - c.W / 2 - HAM_HW;
-        if (gap < 4) sPass(clamp(1.15 - gap * 0.28, 0.15, 1), clamp((c.x - sim.hx) / 2.5, -1, 1), c.type !== 'sedan', (rel - c.L / 2 - HAM_HL) / rv, (c.L + 2 * HAM_HL) / rv, rv);
+        if (gap < 4) sPass(clamp(1.15 - gap * 0.28, 0.15, 1), clamp((c.x - sim.hx) / 2.5, -1, 1), c.type !== 'sedan' && c.type !== 'taxi', (rel - c.L / 2 - HAM_HL) / rv, (c.L + 2 * HAM_HL) / rv, rv);
       }
       if (!c.passed && rel < -c.L / 2 - HAM_HL) {
         c.passed = true;
         const gap = dx - c.W / 2 - HAM_HW;
-        if (gap < 0.45) { sweatBurst(5); vibrate(20); }
+        if (!taxi.active && gap < 0.45) { sweatBurst(5); vibrate(20); }
       }
     }
     for (let i = coins.length - 1; i >= 0; i--) {
       const co = coins[i];
       const rel = co.F - sim.F;
-      if (Math.abs(rel) < HAM_HL + 0.85 && Math.abs(sim.hx - co.x) < HAM_HW + 0.95) {
+      const hitL = taxi.active ? TYPES.taxi.L / 2 + 0.85 : HAM_HL + 0.85;
+      const hitW = taxi.active ? TYPES.taxi.W / 2 + 0.75 : HAM_HW + 0.95;
+      const px = taxi.active ? taxi.x : sim.hx;
+      if (Math.abs(rel) < hitL && Math.abs(px - co.x) < hitW) {
         if (co.m) scene.remove(co.m);
         coins.splice(i, 1);
         collectCoin();
@@ -3099,12 +3429,17 @@ function step() {
     // ぶつかった後: ぶつかった車と同じ速さで動く（ハムスターはその屋根の上）
     sim.t += DT; sim.ct += DT;
     sim.v = sim.vc; sim.F = sim.Fc + sim.vc * sim.ct; sim.vis += sim.vc * DT;
+    stepDepartingTaxi();
     runCrash();
   }
   // 後ろへ流れていった車を片づける
   for (let i = cars.length - 1; i >= 0; i--) {
     const c = cars[i];
-    if (carPos(c, sim.t) - sim.F < -c.L / 2 - 90) { if (c.g) scene.remove(c.g); cars.splice(i, 1); }
+    if (carPos(c, sim.t) - sim.F < -c.L / 2 - 90) {
+      if (c === taxi.spawned) taxi.spawned = null;
+      if (c.g) scene.remove(c.g);
+      cars.splice(i, 1);
+    }
   }
 }
 function runCrash() {
@@ -3222,8 +3557,37 @@ function render(alpha, dt = 0, realDt = dt) {
     finishGroup.visible = false;
     for (const r of rivals) r.mesh.root.visible = false;
   }
-  // ハムスター
+  // ハムスター（＆Soloタクシー）
   const running = state === 'ready' || state === 'countdown' || state === 'play' || state === 'raceOver';
+  const taxiOn = !isRace() && state === 'play' && taxi.active;
+  let taxiSusp = 0;
+  if (taxiOn && taxi.mesh) {
+    const txR = lerp(taxi.px, taxi.x, alpha);
+    const tzR = lerp(taxi.pz, taxi.z, alpha);
+    const tLatV = (taxi.x - taxi.px) / DT;
+    taxiSusp = Math.sin(T * 18) * 0.015;
+    let tjx = 0, tjRoll = 0;
+    if (taxi.joltT > 0) {
+      const jk = taxi.joltT / 0.28;
+      const osc = Math.sin(taxi.joltT * 58) * jk;
+      tjx = osc * 0.16 * taxi.joltDir;
+      tjRoll = osc * 0.09 * taxi.joltDir;
+    }
+    taxi.mesh.visible = true;
+    taxi.mesh.position.set(txR + tjx, taxiSusp, tzR);
+    taxi.mesh.rotation.set(Math.sin(T * 12) * 0.008, -clamp(tLatV * 0.012, -0.14, 0.14), clamp(tLatV * 0.007, -0.08, 0.08) + tjRoll);
+  }
+  if (taxi.departing?.mesh) {
+    const dep = taxi.departing;
+    const dRel = lerp(dep.pF, dep.F, alpha) - F;
+    const dX = lerp(dep.px, dep.x, alpha);
+    dep.mesh.visible = dRel > -30 && dRel < 700;
+    if (dep.mesh.visible) {
+      dep.mesh.position.set(dX, 0, -dRel);
+      dep.mesh.rotation.set(0, clamp((dep.x - dep.targetX) * 0.08, -0.12, 0.12), 0);
+      carLod(dep.mesh, Math.max(0, dRel));
+    }
+  }
   hamRoot.visible = state === 'play' && invulnT > 0 ? Math.sin(invulnT * Math.PI * 5) >= 0 : true;
   playerBoostRing.visible = isRace() && state === 'play' && playerBoostT > 0;
   if (playerBoostRing.visible) {
@@ -3232,10 +3596,26 @@ function render(alpha, dt = 0, realDt = dt) {
     playerBoostRing.material.color.set(Math.sin(T * 22) > 0 ? '#38bdf8' : '#fde047');
   }
   const latV = (sim.hx - sim.phx) / DT;
+  let hamX = hx, hamY = 0;
+  const taxiPhase = (!isRace() && state === 'play') ? taxi.phase : 'none';
   if (running) {
-    hamRoot.position.set(hx, 0, 0);
+    if (taxiPhase === 'mount') {
+      const mk = clamp(lerp(taxi.pmountT, taxi.mountT, alpha) / TAXI_MOUNT_DUR, 0, 1);
+      hamX = lerp(taxi.mountFromX, lerp(taxi.px, taxi.x, alpha), ease(mk));
+      hamY = lerp(0, TAXI_ROOF_Y, ease(mk)) + Math.sin(mk * Math.PI) * 0.85;
+    } else if (taxiPhase === 'ride') {
+      hamX = lerp(taxi.px, taxi.x, alpha);
+      hamY = TAXI_ROOF_Y + taxiSusp;
+    } else if (taxiPhase === 'dismount') {
+      const dk = clamp(lerp(taxi.pdismountT, taxi.dismountT, alpha) / TAXI_DISMOUNT_DUR, 0, 1);
+      hamX = hx;
+      hamY = lerp(TAXI_ROOF_Y, 0, ease(dk)) + Math.sin(dk * Math.PI) * 0.65;
+    }
+    hamRoot.position.set(hamX, hamY, 0);
     const pHitWob = isRace() && playerHitT > 0.35 ? Math.sin(T * 28) * 0.14 : 0;
-    hamRoot.rotation.set(0, Math.PI - clamp(latV * 0.002, -0.04, 0.04) + pHitWob, pHitWob * 0.5); // 目の前の頭が左右に振れないよう、向きと傾きはごく少し
+    const taxiYaw = taxiPhase === 'ride' ? -clamp(latV * 0.01, -0.12, 0.12) : -clamp(latV * 0.002, -0.04, 0.04);
+    const taxiRoll = taxiPhase === 'ride' ? clamp(latV * 0.005, -0.06, 0.06) : 0;
+    hamRoot.rotation.set(0, Math.PI + taxiYaw + pHitWob, pHitWob * 0.5 + taxiRoll); // 目の前の頭が左右に振れないよう、向きと傾きはごく少し
     hamFlip.rotation.set(0, 0, clamp(latV * 0.0012, -0.03, 0.03));
   } else if (crashInfo) {
     const k = clamp(ct / FLY_T, 0, 1), c = crashCar;
@@ -3257,19 +3637,39 @@ function render(alpha, dt = 0, realDt = dt) {
   if (running) {
     hamRoot.scale.setScalar(HS);
     const sp = sstep(V0, VMAX, v);
-    const f = state === 'countdown' ? 0 : (4.2 + 1.8 * sp) * (isRace() && playerBoostT > 0 ? 1.35 : 1); // 体が大きいので、足の回転はゆっくり大また
-    gait += f * Math.PI * 2 * dt;
-    for (const l of legs) {
-      const a = gait + l.ph;
-      l.piv.rotation.x = state === 'countdown' ? (l.hind ? 0.15 : -0.1) : Math.sin(a) * 0.75 * (l.hind ? -1 : 1) + (l.hind ? 0.15 : -0.1);
-      l.paw.position.y = -0.112 + (state === 'countdown' ? 0 : Math.max(0, Math.cos(a)) * 0.03);
+    if (taxiPhase === 'ride') {
+      for (const l of legs) {
+        l.piv.rotation.x = lerp(l.piv.rotation.x, l.hind ? 0.22 : -0.18, damp(14, dt));
+        l.paw.position.y = -0.112;
+      }
+      hamPose.position.y = -0.3 + Math.sin(T * 9) * 0.012;
+      hamPose.rotation.set(0.14 + Math.sin(T * 12) * 0.01, 0, 0);
+      setFace(dt, -0.95, 0.2, 0.12);
+      for (const e of ears) e.e.rotation.set(-0.25 - 0.55 * sp, 0.55 * e.s, -0.42 * e.s - 0.38 * sp * e.s);
+    } else if (taxiPhase === 'mount' || taxiPhase === 'dismount') {
+      for (const l of legs) {
+        l.piv.rotation.x = lerp(l.piv.rotation.x, l.hind ? -0.65 : 0.65, damp(16, dt));
+        l.paw.position.y = -0.112;
+      }
+      hamPose.position.y = -0.3;
+      hamPose.rotation.set(taxiPhase === 'mount' ? -0.12 : 0.16, 0, 0);
+      setFace(dt, -1.45, 0.05, 0.35);
+      for (const e of ears) e.e.rotation.set(-0.2 - 0.4 * sp, 0.55 * e.s, -0.42 * e.s - 0.3 * sp * e.s);
+    } else {
+      const f = state === 'countdown' ? 0 : (4.2 + 1.8 * sp) * (isRace() && playerBoostT > 0 ? 1.35 : 1); // 体が大きいので、足の回転はゆっくり大また
+      gait += f * Math.PI * 2 * dt;
+      for (const l of legs) {
+        const a = gait + l.ph;
+        l.piv.rotation.x = state === 'countdown' ? (l.hind ? 0.15 : -0.1) : Math.sin(a) * 0.75 * (l.hind ? -1 : 1) + (l.hind ? 0.15 : -0.1);
+        l.paw.position.y = -0.112 + (state === 'countdown' ? 0 : Math.max(0, Math.cos(a)) * 0.03);
+      }
+      hamPose.position.y = state === 'countdown' ? -0.3 + Math.sin(T * 6) * 0.008 : -0.3 + Math.abs(Math.sin(gait)) * 0.008; // 目の前に見える頭が揺れすぎないよう、上下と前後の揺れは小さく
+      hamPose.rotation.set(state === 'countdown' ? 0.12 : 0.22 + 0.1 * sp + (isRace() && playerBoostT > 0 ? 0.08 : 0) + Math.sin(gait * 2) * 0.005, 0, 0);
+      stepAcc += f * 2 * dt;
+      while (stepAcc >= 1) { stepAcc -= 1; if (state === 'play') sStep(sp, Math.random() < 0.5 ? -1 : 1); }
+      setFace(dt, state === 'ready' || state === 'countdown' ? -0.9 : lerp(-0.7, -0.35, sp), 0.25 + 0.15 * sp, 0.08 * sp);
+      for (const e of ears) e.e.rotation.set(-0.25 - 0.5 * sp, 0.55 * e.s, -0.42 * e.s - 0.35 * sp * e.s); // 風で耳が後ろへ
     }
-    hamPose.position.y = state === 'countdown' ? -0.3 + Math.sin(T * 6) * 0.008 : -0.3 + Math.abs(Math.sin(gait)) * 0.008; // 目の前に見える頭が揺れすぎないよう、上下と前後の揺れは小さく
-    hamPose.rotation.set(state === 'countdown' ? 0.12 : 0.22 + 0.1 * sp + (isRace() && playerBoostT > 0 ? 0.08 : 0) + Math.sin(gait * 2) * 0.005, 0, 0);
-    stepAcc += f * 2 * dt;
-    while (stepAcc >= 1) { stepAcc -= 1; if (state === 'play') sStep(sp, Math.random() < 0.5 ? -1 : 1); }
-    setFace(dt, state === 'ready' || state === 'countdown' ? -0.9 : lerp(-0.7, -0.35, sp), 0.25 + 0.15 * sp, 0.08 * sp);
-    for (const e of ears) e.e.rotation.set(-0.25 - 0.5 * sp, 0.55 * e.s, -0.42 * e.s - 0.35 * sp * e.s); // 風で耳が後ろへ
   } else {
     const k = clamp(ct / FLY_T, 0, 1);
     for (const l of legs) { l.piv.rotation.x = lerp(l.piv.rotation.x, k < 1 ? (l.hind ? -1.1 : 1.1) : (l.hind ? 0.6 : -0.6), damp(10, dt)); l.paw.position.y = -0.112; }
@@ -3297,8 +3697,8 @@ function render(alpha, dt = 0, realDt = dt) {
   updSweat(dt);
   // カメラ: 走っている間はハムスターの背中の上（揺らさない）。ぶつかった後は屋根の上のハムスターを斜め後ろから
   const vk = sstep(V0, VMAX, v);
-  if (!camPose.init) { camPose.x = hx; camPose.init = true; }
-  camPose.x = running ? hx : lerp(camPose.x, hx, damp(30, dt)); // 走っている間はハムスターとぴったり同じ（頭が画面の中で横にずれない）
+  if (!camPose.init) { camPose.x = hamX; camPose.init = true; }
+  camPose.x = running ? hamX : lerp(camPose.x, hamX, damp(30, dt)); // 走っている間はハムスターとぴったり同じ（頭が画面の中で横にずれない）
   camPose.roll = lerp(camPose.roll, running ? clamp(-latV * 0.006 - curveNow() * 30, -0.1, 0.1) : 0, damp(8, dt)); // 横へ動く時とカーブで少し傾く
   // 地平線は上から約3分の1。ハムスターの頭と耳が画面の下に見える
   const bob = 0; // 画面は揺らさない（足の上下にも合わせない）
@@ -3317,6 +3717,12 @@ function render(alpha, dt = 0, realDt = dt) {
       chaseP.lerp(tmpV3.set(camPose.x, 3.0, 4.2), 1 - k);
       chaseL.lerp(introL.set(camPose.x, 0.5, -7), 1 - k);
     }
+  }
+  const taxiCamTarget = taxiOn ? 1 : 0;
+  taxi.camK = lerp(taxi.camK, taxiCamTarget, damp(taxiCamTarget ? 5.5 : 4.5, dt));
+  if (running && taxi.camK > 0.001) {
+    chaseP.lerp(tmpV3.set(camPose.x, 3.1, 6.4), taxi.camK);
+    chaseL.lerp(introL.set(camPose.x, 1.35, -16), taxi.camK);
   }
   if (running) { camPose.p.copy(chaseP); camPose.l.copy(chaseL); }
   else {
@@ -3377,12 +3783,12 @@ function render(alpha, dt = 0, realDt = dt) {
     u.set((cx + 1) / 2, (cy + 1) / 2, Math.max(0.05, rx / 2), Math.max(0.05, ry / 2 * 1.3));
   }
   present(blurK);
-  drawWipe(hx, dt);
+  drawWipe(hamRoot.position.x, hamRoot.position.y, dt);
 }
 // ===== 顔のワイプ: ハムスターの前から顔を映す（後ろの車・景色・時間帯もそのまま。前方の車は映らないので描かない） =====
 const wipeCam = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 110);
 let wipeOn = false;
-function drawWipe(hx, dt) {
+function drawWipe(hx, hy, dt) {
   const on = state === 'play' && camIn >= 1;
   if (on !== wipeOn) { wipeOn = on; $('wipe').style.display = on ? 'block' : 'none'; }
   if (!on) return;
@@ -3393,14 +3799,19 @@ function drawWipe(hx, dt) {
   const x = (r.left + b - cr.left) * kx, w = (r.width - b * 2) * kx, h = (r.height - b * 2) * ky, yTop = (r.top + b - cr.top) * ky, y = H - yTop - h;
   wipeCam.aspect = w / h; wipeCam.updateProjectionMatrix();
   // 顔の少し右前から（汗や表情が見えるように）
-  wipeCam.position.set(hx + 0.6, 0.72, -3.3); wipeCam.lookAt(hx + 0.1, 0.62, -0.5);
+  wipeCam.position.set(hx + 0.6, 0.72 + hy, -3.3); wipeCam.lookAt(hx + 0.1, 0.62 + hy, -0.5);
   const sm = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; // 影はさっき描いたものを使う
   renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h);
   for (const c of cars) if (c.g && c.g.position.z < -8) c.g.userData.vw = c.g.visible, c.g.visible = false;
+  const depM = taxi.departing?.mesh;
+  const depHide = !!(depM && depM.position.z < -8);
+  let depPrevVis = false;
+  if (depHide) { depPrevVis = depM.visible; depM.visible = false; }
   if (isRace()) for (const r of rivals) if (r.mesh.root.position.z < -3) { r.mesh.root.userData.vw = r.mesh.root.visible; r.mesh.root.visible = false; }
   renderer.autoClear = false; renderer.clearDepth();
   renderer.render(scene, wipeCam);
   for (const c of cars) if (c.g && c.g.position.z < -8) c.g.visible = c.g.userData.vw;
+  if (depHide) depM.visible = depPrevVis;
   if (isRace()) for (const r of rivals) if (r.mesh.root.position.z < -3) r.mesh.root.visible = r.mesh.root.userData.vw;
   renderer.autoClear = true; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
   renderer.shadowMap.autoUpdate = sm;
@@ -4995,7 +5406,7 @@ const warm = [
     scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; pm.dispose();
   },
   () => { // トラック・バス・星・土ぼこりの質感を先に用意しておく（見えない所で）
-    const tmp = ['sedan', 'truck', 'bus'].map((ty, i) => { const g = buildCar(ty, 0.3); g.position.set(-30 + i * 6, 0, -40); scene.add(g); return g; });
+    const tmp = ['sedan', 'truck', 'bus', 'taxi'].map((ty, i) => { const g = buildCar(ty, 0.3); g.position.set(-30 + i * 6, 0, -40); scene.add(g); return g; });
     stars.visible = true; puff(V3(0, -5, -20), 1, 0.1);
     const par = renderer.extensions.has('KHR_parallel_shader_compile');
     const done = () => { for (const g of tmp) scene.remove(g); stars.visible = state === 'crash' || state === 'over'; };
@@ -5013,13 +5424,32 @@ if (DBG) window.__bh = {
   get state() { return state; }, get mode() { return gameMode; }, setMode, get rivals() { return rivals; }, get boosts() { return boosts; }, get raceElapsed() { return raceElapsed; },
   get gifFrames() { return gifFrames; }, get shareCache() { return shareCache; }, getShareMeta, getShareUrls, getScorecardData, renderScorecardCanvas, get scorecardCache() { return scorecardCache; },
   get crashCar() { return crashCar; }, sim, get cars() { return cars; }, D, vAt, scene, camera, road, ground, THREE,
+  get taxi() {
+    return {
+      active: taxi.active,
+      phase: taxi.phase,
+      startF: taxi.startF,
+      endF: taxi.endF,
+      remaining: taxi.active ? Math.max(0, taxi.endF - sim.F) : 0,
+      x: taxi.x,
+      z: taxi.z,
+      nextDist: taxi.nextDist,
+      graceT: taxi.graceT,
+      camK: taxi.camK,
+      ridesCount: taxi.ridesCount,
+      spawnsCount: taxi.spawnsCount,
+      spawned: taxi.spawned ? { lane: taxi.spawned.lane, x: taxi.spawned.x, F: carPos(taxi.spawned, sim.t), targetDist: taxi.spawned.targetDist } : null,
+      departing: taxi.departing ? { x: taxi.departing.x, F: taxi.departing.F, v: taxi.departing.v } : null,
+    };
+  },
+  spawnTaxiNow(ahead = 80) { if (isRace()) return null; if (state === 'ready') firstInput(); return spawnTaxiAt(sim.F + ahead, true); },
   start() { firstInput(); }, reset() { reset(true); },
-  crashNow() { if (state === 'ready') firstInput(); const c = cars.filter(c => carPos(c, sim.t) - sim.F > 0).sort((a, b) => carPos(a, sim.t) - carPos(b, sim.t))[0]; sim.hx = sim.phx = sim.tx = c.x; },
-  warp(t) { sim.t = sim.pt = t; sim.F = sim.pF = D(t); for (const c of cars) if (c.g) scene.remove(c.g); cars = cars.filter(c => carPos(c, t) - D(t) > 5); },
+  crashNow() { if (state === 'ready') firstInput(); const c = cars.filter(c => !c.ignored && !c.isTaxi && carPos(c, sim.t) - sim.F > 0).sort((a, b) => carPos(a, sim.t) - carPos(b, sim.t))[0]; if (c) sim.hx = sim.phx = sim.tx = c.x; },
+  warp(t) { sim.t = sim.pt = t; sim.F = sim.pF = D(t); for (const c of cars) if (c.g) scene.remove(c.g); cars = cars.filter(c => carPos(c, t) - D(t) > 5); if (taxi.spawned && !cars.includes(taxi.spawned)) taxi.spawned = null; if (!taxi.active) { taxi.nextDist = Math.ceil((sim.F + 120) / TAXI_INTERVAL) * TAXI_INTERVAL; } },
   seedNow() { return seed; }, renderer, tod(x) { todT = x; }, cam(y, z, p) { CAM_Y = y; CAM_Z = z; CAM_P = p; }, pause(on) { paused = on; }, setX(x) { sim.tx = x; }, icon(o) { iconCam = o; },
   // 刻みを n 回すすめる（bot: 毎刻み、ぶつかるまでの時間が一番長い車線へ）
   steps(n, bot) { for (let i = 0; i < n && (state === 'play' || state === 'countdown'); i++) { if (bot) bot(); step(); } return { state, t: sim.t, F: sim.F, raceElapsed, pos: playerFinishPos }; },
-  ttc(x) { let m = 9; for (const c of cars) { const rel = carPos(c, sim.t) - sim.F; if (rel + c.L / 2 < -0.3) continue; if (Math.abs(c.x - x) >= c.W / 2 + HAM_HW + 0.05) continue; m = Math.min(m, Math.max(0, rel - c.L / 2 - HAM_HL) / (sim.v - c.v)); } return m; },
+  ttc(x) { let m = 9; for (const c of cars) { if (c.ignored) continue; const rel = carPos(c, sim.t) - sim.F; if (rel + c.L / 2 < -0.3) continue; if (Math.abs(c.x - x) >= c.W / 2 + HAM_HW + 0.05) continue; m = Math.min(m, Math.max(0, rel - c.L / 2 - HAM_HL) / (sim.v - c.v)); } return m; },
   // 自動でよける（確認用）: 前の車を見て空いている車線へ
   auto: false,
 };
@@ -5029,7 +5459,7 @@ if (DBG) {
       let best = 0, bestScore = -1e9;
       for (const x of [-3.5, 0, 3.5]) {
         let s = 0;
-        for (const c of cars) { const rel = carPos(c, sim.t) - sim.F; if (rel > -c.L / 2 - 1 && rel < 60 && Math.abs(c.x - x) < c.W / 2 + 0.6) s -= 100 / (Math.max(rel, 0.5)); }
+        for (const c of cars) { if (c.ignored) continue; const rel = carPos(c, sim.t) - sim.F; if (rel > -c.L / 2 - 1 && rel < 60 && Math.abs(c.x - x) < c.W / 2 + 0.6) s -= 100 / (Math.max(rel, 0.5)); }
         s -= Math.abs(x - sim.hx) * 0.2;
         if (s > bestScore) { bestScore = s; best = x; }
       }
